@@ -1359,6 +1359,16 @@
     font-family:'Playfair Display'; font-weight:600; color:var(--teal-dk); }
   .comm-total{ border-top:1px solid var(--line); margin-top:8px; padding-top:11px; font-weight:700; }
   .comm-total .res{ font-size:17px; }
+  /* Plusieurs semaines : un bloc par semaine (chacune son palier), puis le total de la période. */
+  .comm-total-entete{ font-family:'Playfair Display'; font-size:20px; font-weight:600; color:var(--teal-dk); font-variant-numeric:tabular-nums; }
+  .comm-semaine{ margin-top:14px; padding-top:12px; border-top:1px dashed var(--line); }
+  .comm-semaine-tete{ display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;
+    font-family:'Josefin Sans'; font-size:12.5px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink); }
+  .comm-semaine-tete .comm-palier{ font-size:11px; padding:4px 11px; }
+  .comm-semaine .comm-lignes{ margin-top:6px; }
+  .comm-periode{ margin-top:16px; padding:12px 16px 6px; border-radius:12px; background:var(--sand); }
+  .comm-periode-titre{ font-family:'Josefin Sans'; font-size:12px; font-weight:600; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
+  .comm-periode .comm-lignes{ margin-top:4px; }
   .comm-grille-btn{ margin-top:12px; font-family:'Josefin Sans'; font-size:12.5px; color:var(--teal-dk);
     cursor:pointer; user-select:none; letter-spacing:.03em; }
   .comm-grille-btn:hover{ text-decoration:underline; }
@@ -2327,6 +2337,7 @@
         <button type="button" class="crep-range-preset-btn" onclick="applyComptablePreset('yesterday')">Hier</button>
         <button type="button" class="crep-range-preset-btn" onclick="applyComptablePreset('thisweek')">Semaine en cours</button>
         <button type="button" class="crep-range-preset-btn" onclick="applyComptablePreset('lastweek')">Semaine passée</button>
+        <button type="button" class="crep-range-preset-btn" onclick="applyComptablePreset('last2weeks')">2 semaines passées</button>
         <button type="button" class="crep-range-preset-btn" onclick="applyComptablePreset('thismonth')">Mois en cours</button>
         <button type="button" class="crep-range-preset-btn" onclick="applyComptablePreset('lastmonth')">Mois passé</button>
         <div class="crep-range-preset-sep"></div>
@@ -3073,7 +3084,7 @@
   </div>
   <div class="app-shell">
     <div class="page-head"><h1><span class="clickable" onclick="go('screen-comptable')" title="Retour">&larr;</span> Calcul Commissions</h1></div>
-    <p class="crep-hint">Le taux dépend du montant de services facturé dans la période : le taux du palier atteint s’applique à tout le montant. Les grilles se modifient ici même et s’enregistrent toutes seules.</p>
+    <p class="crep-hint">Les paliers se calculent semaine par semaine (du lundi au dimanche) : le taux du palier atteint s’applique à tout le montant de services de la semaine. Si tu choisis deux semaines, chaque semaine a son propre palier, puis les commissions s’additionnent. Les grilles se modifient ici même et s’enregistrent toutes seules.</p>
 
     <div class="crep-period-nav">
       <button type="button" class="crep-period-arrow" onclick="comptableRepShift(-1)">&lsaquo;</button>
@@ -7073,7 +7084,7 @@ let comptableRepEmployeesCache = [];
 
 const COMPTABLE_PRESETS = {
   today: "AUJOURD'HUI", yesterday: 'HIER', thisweek: 'SEMAINE EN COURS',
-  lastweek: 'SEMAINE PASSÉE', thismonth: 'MOIS EN COURS', lastmonth: 'MOIS PASSÉ',
+  lastweek: 'SEMAINE PASSÉE', last2weeks: '2 SEMAINES PASSÉES', thismonth: 'MOIS EN COURS', lastmonth: 'MOIS PASSÉ',
   q1: '1ER TRIMESTRE', q2: '2E TRIMESTRE', q3: '3E TRIMESTRE', q4: '4E TRIMESTRE',
   yeartodate: 'DEPUIS LE 1ER JANVIER', lastyeartodate: 'L’AN PASSÉ À PAREILLE DATE', lastyear: 'L’AN PASSÉ'
 };
@@ -7108,6 +7119,12 @@ function comptablePresetRange(key){
     const thisMonday = addDays(today0, -dow);
     const lastMonday = addDays(thisMonday, -7);
     return { start: lastMonday, end: thisMonday };
+  }
+  // Les deux semaines complètes avant la semaine en cours : une paie (Calcul commissions).
+  if(key === 'last2weeks'){
+    const dow = (today0.getDay()+6)%7;
+    const thisMonday = new Date(today0.getFullYear(), today0.getMonth(), today0.getDate() - dow);
+    return { start: new Date(thisMonday.getFullYear(), thisMonday.getMonth(), thisMonday.getDate() - 14), end: thisMonday };
   }
   if(key === 'thismonth') return comptableMonthRange(0);
   if(key === 'lastmonth') return comptableMonthRange(-1);
@@ -7166,6 +7183,7 @@ function comptableTitreDePlage(debut, fin){
     return 'JOURNÉE';
   }
   if(jours === 7) return 'SEMAINE';
+  if(jours === 14) return '2 SEMAINES';
   return 'PÉRIODE PERSONNALISÉE';
 }
 
@@ -9171,8 +9189,63 @@ function commLibellePalier(tiers, i){
   return commMontantCourt(seuil) + ' à ' + commMontantCourt(suivant - 1);
 }
 
+/* Les paliers se calculent SEMAINE PAR SEMAINE (du lundi au dimanche) : une grille comme
+   « 2 000 $ et plus → 50 % » vise ce qu'une personne facture dans une semaine. Martin choisit
+   souvent deux semaines d'un coup (une paie) : chaque semaine reçoit alors son propre palier,
+   puis les deux commissions s'additionnent. Appliquer le palier au total des deux semaines
+   gonflerait le taux. (Demandé par Martin le 30 nov. 2026.) */
+function commSemainesDe(debut, fin){
+  const semaines = [];
+  let d = new Date(debut.getFullYear(), debut.getMonth(), debut.getDate());
+  while(d < fin){
+    const jourSemaine = (d.getDay() + 6) % 7;                     // 0 = lundi
+    const lundiSuivant = new Date(d.getFullYear(), d.getMonth(), d.getDate() + (7 - jourSemaine));
+    const f = lundiSuivant < fin ? lundiSuivant : fin;
+    semaines.push({ debut: d, fin: f });
+    d = f;
+  }
+  return semaines;
+}
+
+// « 17 au 23 novembre », « 24 novembre au 7 décembre » ; « (partielle) » si la période coupe la semaine.
+function commLibelleSemaine(sem){
+  const dernier = new Date(sem.fin.getFullYear(), sem.fin.getMonth(), sem.fin.getDate() - 1);
+  const jours = Math.round((new Date(sem.fin.getFullYear(), sem.fin.getMonth(), sem.fin.getDate()) -
+                            new Date(sem.debut.getFullYear(), sem.debut.getMonth(), sem.debut.getDate())) / 86400000);
+  const mois = d => d.toLocaleDateString('fr-CA', { month:'long' });
+  let txt;
+  if(jours <= 1) txt = 'Le ' + sem.debut.getDate() + ' ' + mois(sem.debut);
+  else if(sem.debut.getMonth() === dernier.getMonth()) txt = 'Du ' + sem.debut.getDate() + ' au ' + dernier.getDate() + ' ' + mois(dernier);
+  else txt = 'Du ' + sem.debut.getDate() + ' ' + mois(sem.debut) + ' au ' + dernier.getDate() + ' ' + mois(dernier);
+  return txt + (jours < 7 ? ' (semaine partielle)' : '');
+}
+
+function commBadgePalier(tiers, palier, taux){
+  if(!tiers.length) return '<span class="comm-palier sans">Aucune grille</span>';
+  if(palier) return '<span class="comm-palier">' + escapeHtml(commLibellePalier(tiers, tiers.indexOf(palier))) + ' &rarr; ' + taux + ' %</span>';
+  return '<span class="comm-palier sans">Sous le premier palier (' + commMontantCourt(tiers[0].min_amount) + ')</span>';
+}
+
+function commLignesHTML(services, tauxServices, commServices, produits, commProduits, libelleTotal){
+  return '<div class="comm-lignes">' +
+    '<div class="comm-ligne"><span>Services</span><span class="mt">' + formatMoney(services) + '</span>' +
+      '<span class="tx">' + tauxServices + '</span><span class="res">' + formatMoney(commServices) + '</span></div>' +
+    '<div class="comm-ligne"><span>Produits</span><span class="mt">' + formatMoney(produits) + '</span>' +
+      '<span class="tx">' + commTauxProduits + ' %</span><span class="res">' + formatMoney(commProduits) + '</span></div>' +
+    '<div class="comm-ligne comm-total"><span>' + libelleTotal + '</span><span class="mt"></span><span class="tx"></span>' +
+      '<span class="res">' + formatMoney(commServices + commProduits) + '</span></div>' +
+  '</div>';
+}
+
 function renderComptableCommissionsTable(){
   const box = document.getElementById('commissionsTableBody');
+  const periode = comptableRepRangeFor('commissions');
+  const semaines = commSemainesDe(periode.start, periode.end);
+  const semaineDe = quand => {
+    const t = new Date(quand);
+    for(let i = 0; i < semaines.length; i++) if(t >= semaines[i].debut && t < semaines[i].fin) return i;
+    return -1;
+  };
   // Chaque item compte pour la personne qui l'a reellement facture (invoice_items.employee_name),
   // pas pour celle de la facture au complet : sur une facture a deux, chacune a sa part.
   const invoiceById = {};
@@ -9180,11 +9253,14 @@ function renderComptableCommissionsTable(){
   const parNom = {};
   comptableRepItemsCache.forEach(it => {
     const inv = invoiceById[it.invoice_id];
-    const nom = it.employee_name || (inv && inv.employee_name) || 'Non assigné';
-    const cible = parNom[nom] = parNom[nom] || { services:0, produits:0 };
+    if(!inv) return;
     if(it.est_carte_cadeau) return;                 // une carte-cadeau vendue n'est pas une vente
-    if(it.is_product === true) cible.produits += (Number(it.line_total)||0);
-    else cible.services += (Number(it.line_total)||0);
+    const i = semaineDe(inv.issued_at);
+    if(i < 0) return;
+    const nom = it.employee_name || inv.employee_name || 'Non assigné';
+    const cible = parNom[nom] = parNom[nom] || semaines.map(() => ({ services:0, produits:0 }));
+    if(it.is_product === true) cible[i].produits += (Number(it.line_total)||0);
+    else cible[i].services += (Number(it.line_total)||0);
   });
 
   if(!comptableRepEmployeesCache.length){
@@ -9192,23 +9268,22 @@ function renderComptableCommissionsTable(){
     return;
   }
 
+  const plusieurs = semaines.length > 1;
   box.innerHTML = comptableRepEmployeesCache.map(emp => {
-    const chiffres = parNom[emp.name] || { services:0, produits:0 };
     const tiers = commTiersParEmploye[emp.id] || [];
-    const palier = commPalierAtteint(tiers, chiffres.services);
-    const tauxServices = palier ? Number(palier.rate) : 0;
-    const commServices = chiffres.services * (tauxServices/100);
-    const commProduits = chiffres.produits * (commTauxProduits/100);
+    const parSemaine = (parNom[emp.name] || semaines.map(() => ({ services:0, produits:0 }))).map(ch => {
+      const palier = commPalierAtteint(tiers, ch.services);
+      const taux = palier ? Number(palier.rate) : 0;
+      return { ...ch, palier, taux, commServices: ch.services * (taux/100), commProduits: ch.produits * (commTauxProduits/100) };
+    });
+    const tot = parSemaine.reduce((a, s) => ({ services: a.services + s.services, produits: a.produits + s.produits,
+      commServices: a.commServices + s.commServices, commProduits: a.commProduits + s.commProduits }),
+      { services:0, produits:0, commServices:0, commProduits:0 });
+    const paliersAtteints = new Set(parSemaine.filter(s => s.palier).map(s => s.palier.id));
     const ouverte = commGrillesOuvertes.has(emp.id);
 
-    const badge = !tiers.length
-      ? '<span class="comm-palier sans">Aucune grille</span>'
-      : (palier
-        ? '<span class="comm-palier">' + escapeHtml(commLibellePalier(tiers, tiers.indexOf(palier))) + ' &rarr; ' + tauxServices + ' %</span>'
-        : '<span class="comm-palier sans">Sous le premier palier (' + commMontantCourt(tiers[0].min_amount) + ')</span>');
-
     const lignesGrille = tiers.map((t, i) =>
-      '<div class="comm-grille-ligne' + (palier && palier.id === t.id ? ' actif' : '') + '">' +
+      '<div class="comm-grille-ligne' + (paliersAtteints.has(t.id) ? ' actif' : '') + '">' +
         '<span>à partir de</span>' +
         '<input type="number" min="0" step="50" value="' + Number(t.min_amount) + '" onchange="enregistrerPalier(\'' + t.id + '\', \'min_amount\', this)">' +
         '<span class="sep">$ &rarr;</span>' +
@@ -9218,16 +9293,26 @@ function renderComptableCommissionsTable(){
         '<span class="comm-grille-x" title="Supprimer ce palier" onclick="supprimerPalier(\'' + t.id + '\')">&times;</span>' +
       '</div>').join('');
 
-    return '<div class="comm-carte">' +
-      '<div class="comm-carte-tete"><span class="comm-nom">' + escapeHtml(emp.name) + '</span>' + badge + '</div>' +
-      '<div class="comm-lignes">' +
-        '<div class="comm-ligne"><span>Services</span><span class="mt">' + formatMoney(chiffres.services) + '</span>' +
-          '<span class="tx">' + tauxServices + ' %</span><span class="res">' + formatMoney(commServices) + '</span></div>' +
-        '<div class="comm-ligne"><span>Produits</span><span class="mt">' + formatMoney(chiffres.produits) + '</span>' +
-          '<span class="tx">' + commTauxProduits + ' %</span><span class="res">' + formatMoney(commProduits) + '</span></div>' +
-        '<div class="comm-ligne comm-total"><span>Commission</span><span class="mt"></span><span class="tx"></span>' +
-          '<span class="res">' + formatMoney(commServices + commProduits) + '</span></div>' +
-      '</div>' +
+    let corps;
+    if(!plusieurs){
+      const s = parSemaine[0];
+      corps = '<div class="comm-carte-tete"><span class="comm-nom">' + escapeHtml(emp.name) + '</span>' + commBadgePalier(tiers, s.palier, s.taux) + '</div>' +
+        commLignesHTML(s.services, s.taux + ' %', s.commServices, s.produits, s.commProduits, 'Commission');
+    } else {
+      corps = '<div class="comm-carte-tete"><span class="comm-nom">' + escapeHtml(emp.name) + '</span>' +
+          '<span class="comm-total-entete">' + formatMoney(tot.commServices + tot.commProduits) + '</span></div>' +
+        parSemaine.map((s, i) =>
+          '<div class="comm-semaine">' +
+            '<div class="comm-semaine-tete"><span>' + escapeHtml(commLibelleSemaine(semaines[i])) + '</span>' + commBadgePalier(tiers, s.palier, s.taux) + '</div>' +
+            commLignesHTML(s.services, s.taux + ' %', s.commServices, s.produits, s.commProduits, 'Commission de la semaine') +
+          '</div>').join('') +
+        '<div class="comm-periode">' +
+          '<div class="comm-periode-titre">Total des ' + semaines.length + ' semaines</div>' +
+          commLignesHTML(tot.services, '', tot.commServices, tot.produits, tot.commProduits, 'Commission totale') +
+        '</div>';
+    }
+
+    return '<div class="comm-carte">' + corps +
       '<div class="comm-grille-btn" onclick="basculerGrille(\'' + emp.id + '\')">' +
         (ouverte ? '&#9662; Masquer la grille' : '&#9656; ' + (tiers.length ? 'Modifier la grille' : 'Créer une grille')) + '</div>' +
       (ouverte ? '<div class="comm-grille">' + lignesGrille +
