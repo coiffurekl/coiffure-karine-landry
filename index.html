@@ -1345,6 +1345,10 @@
   .comm-produits{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; padding:14px 18px; margin-bottom:18px;
     border:1px solid var(--line); border-radius:12px; background:#fff; font-family:'Josefin Sans'; font-size:13.5px; }
   .comm-produits b{ font-family:'Playfair Display'; font-size:15px; }
+  .comm-pdf-btn{ margin-left:auto; height:40px; padding:0 18px; border:0; border-radius:10px; background:var(--teal-dk); color:#fff;
+    font-family:'Josefin Sans'; font-size:13.5px; font-weight:600; letter-spacing:.04em; cursor:pointer; }
+  .comm-pdf-btn:disabled{ opacity:.6; cursor:default; }
+  .comm-pdf-btn:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
   .comm-carte{ border:1px solid var(--line); border-radius:14px; background:#fff; padding:18px 20px; margin-bottom:14px; }
   .comm-carte-tete{ display:flex; align-items:baseline; justify-content:space-between; gap:14px; flex-wrap:wrap; }
   .comm-nom{ font-family:'Playfair Display'; font-size:20px; color:var(--ink); }
@@ -3098,6 +3102,7 @@
     <div class="comm-produits">
       <span>Produits — même taux pour toute l’équipe :</span>
       <b><input type="number" id="commProduitTaux" min="0" max="100" step="0.5" style="width:80px; padding:7px 9px; border:1px solid var(--line); border-radius:8px; font-family:'Josefin Sans'; font-size:14px; text-align:right;" onchange="enregistrerTauxProduits(this)"> %</b>
+      <button type="button" id="commPdfBtn" class="comm-pdf-btn" onclick="genererRapportCommissionsPDF()">Rapport PDF</button>
     </div>
     <div id="commissionsTableBody"></div>
   </div>
@@ -9237,8 +9242,8 @@ function commLignesHTML(services, tauxServices, commServices, produits, commProd
   '</div>';
 }
 
-function renderComptableCommissionsTable(){
-  const box = document.getElementById('commissionsTableBody');
+// Le calcul, à part de l'affichage : l'écran et le rapport PDF partent des mêmes chiffres.
+function commCalculer(){
   const periode = comptableRepRangeFor('commissions');
   const semaines = commSemainesDe(periode.start, periode.end);
   const semaineDe = quand => {
@@ -9262,23 +9267,30 @@ function renderComptableCommissionsTable(){
     if(it.is_product === true) cible[i].produits += (Number(it.line_total)||0);
     else cible[i].services += (Number(it.line_total)||0);
   });
-
-  if(!comptableRepEmployeesCache.length){
-    box.innerHTML = '<div class="comptable-invoice-empty">Aucun membre de l’équipe.</div>';
-    return;
-  }
-
-  const plusieurs = semaines.length > 1;
-  box.innerHTML = comptableRepEmployeesCache.map(emp => {
+  const employes = comptableRepEmployeesCache.map(emp => {
     const tiers = commTiersParEmploye[emp.id] || [];
     const parSemaine = (parNom[emp.name] || semaines.map(() => ({ services:0, produits:0 }))).map(ch => {
       const palier = commPalierAtteint(tiers, ch.services);
       const taux = palier ? Number(palier.rate) : 0;
       return { ...ch, palier, taux, commServices: ch.services * (taux/100), commProduits: ch.produits * (commTauxProduits/100) };
     });
-    const tot = parSemaine.reduce((a, s) => ({ services: a.services + s.services, produits: a.produits + s.produits,
-      commServices: a.commServices + s.commServices, commProduits: a.commProduits + s.commProduits }),
+    const tot = parSemaine.reduce((x, s) => ({ services: x.services + s.services, produits: x.produits + s.produits,
+      commServices: x.commServices + s.commServices, commProduits: x.commProduits + s.commProduits }),
       { services:0, produits:0, commServices:0, commProduits:0 });
+    return { emp, tiers, parSemaine, tot };
+  });
+  return { periode, semaines, employes };
+}
+
+function renderComptableCommissionsTable(){
+  const box = document.getElementById('commissionsTableBody');
+  if(!comptableRepEmployeesCache.length){
+    box.innerHTML = '<div class="comptable-invoice-empty">Aucun membre de l’équipe.</div>';
+    return;
+  }
+  const { semaines, employes } = commCalculer();
+  const plusieurs = semaines.length > 1;
+  box.innerHTML = employes.map(({ emp, tiers, parSemaine, tot }) => {
     const paliersAtteints = new Set(parSemaine.filter(s => s.palier).map(s => s.palier.id));
     const ouverte = commGrillesOuvertes.has(emp.id);
 
@@ -9319,6 +9331,144 @@ function renderComptableCommissionsTable(){
         '<div class="comm-grille-ajout" onclick="ajouterPalier(\'' + emp.id + '\')">+ Ajouter un palier</div></div>' : '') +
     '</div>';
   }).join('');
+}
+
+/* ---- Rapport PDF des commissions ----
+   Demandé par Martin le 30 nov. 2026 : un résumé à envoyer par courriel, sans faire défiler
+   chaque carte. Une ligne par semaine et une ligne de total par personne, puis le total de
+   l'équipe. C'est un vrai fichier PDF (jsPDF, chargé seulement au premier clic) : il se
+   télécharge d'un coup et se joint tel quel à un courriel. */
+let commPdfPret = null;
+function chargerScript(url){
+  return new Promise((ok, ko) => {
+    const s = document.createElement('script');
+    s.src = url; s.onload = ok; s.onerror = () => ko(new Error('Chargement impossible : ' + url));
+    document.head.appendChild(s);
+  });
+}
+function chargerOutilsPdf(){
+  if(!commPdfPret){
+    commPdfPret = chargerScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js')
+      .then(() => chargerScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js'))
+      .catch(e => { commPdfPret = null; throw e; });
+  }
+  return commPdfPret;
+}
+
+// Les polices de base d'un PDF ne connaissent pas les espaces fines que le navigateur met dans
+// « 2 533,14 » : on écrit les montants nous-mêmes, avec une espace ordinaire.
+function commArgentPdf(v){
+  const n = Math.round((Number(v) || 0) * 100) / 100;
+  const [ent, dec] = Math.abs(n).toFixed(2).split('.');
+  return (n < 0 ? '-' : '') + ent.replace(/\B(?=(\d{3})+(?!\d))/g, ' ') + ',' + dec + ' $';
+}
+
+function commDatePdf(d, avecAnnee){
+  const mois = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  return d.getDate() + (d.getDate() === 1 ? 'er' : '') + ' ' + mois[d.getMonth()] + (avecAnnee ? ' ' + d.getFullYear() : '');
+}
+
+async function genererRapportCommissionsPDF(){
+  const bouton = document.getElementById('commPdfBtn');
+  if(bouton){ bouton.disabled = true; bouton.textContent = 'Préparation…'; }
+  try{
+    await chargerOutilsPdf();
+    const { periode, semaines, employes } = commCalculer();
+    const dernier = new Date(periode.end.getFullYear(), periode.end.getMonth(), periode.end.getDate() - 1);
+    const titrePeriode = 'Du ' + commDatePdf(periode.start, periode.start.getFullYear() !== dernier.getFullYear()) + ' au ' + commDatePdf(dernier, true);
+    const plusieurs = semaines.length > 1;
+
+    const avecVentes = employes.filter(e => e.tot.services > 0 || e.tot.produits > 0);
+    const sansVentes = employes.filter(e => !(e.tot.services > 0 || e.tot.produits > 0)).map(e => e.emp.name);
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF({ orientation:'landscape', unit:'pt', format:'letter' });
+    const L = doc.internal.pageSize.getWidth(), M = 40;
+    const TEAL = [27, 76, 81], GRIS = [91, 110, 108], SABLE = [244, 236, 229];
+
+    doc.setFont('helvetica', 'bold'); doc.setFontSize(18); doc.setTextColor(...TEAL);
+    doc.text('Rapport des commissions', M, 50);
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(11); doc.setTextColor(40, 48, 47);
+    doc.text(titrePeriode, M, 70);
+    doc.setFontSize(8.5); doc.setTextColor(...GRIS);
+    doc.text('La Coiffure par Karine Landry  ·  paliers calculés semaine par semaine (lundi au dimanche)  ·  produits à ' +
+      String(commTauxProduits).replace('.', ',') + ' %  ·  produit le ' + commDatePdf(new Date(), true), M, 86);
+
+    const corps = [];
+    avecVentes.forEach(({ emp, tiers, parSemaine, tot }) => {
+      parSemaine.forEach((s, i) => {
+        corps.push([
+          i === 0 ? emp.name : '',
+          plusieurs ? commLibelleSemaine(semaines[i]).replace('(semaine partielle)', '(partielle)') : commLibelleSemaine(semaines[0]),
+          commArgentPdf(s.services), (s.services > 0 && tiers.length) ? s.taux.toString().replace('.', ',') + ' %' : '—', commArgentPdf(s.commServices),
+          commArgentPdf(s.produits), commArgentPdf(s.commProduits), commArgentPdf(s.commServices + s.commProduits)
+        ]);
+      });
+      if(plusieurs){
+        corps.push([{ content:'', styles:{} }, 'Total ' + emp.name,
+          commArgentPdf(tot.services), '', commArgentPdf(tot.commServices),
+          commArgentPdf(tot.produits), commArgentPdf(tot.commProduits), commArgentPdf(tot.commServices + tot.commProduits)]);
+        corps[corps.length - 1].estTotal = true;
+      }
+    });
+    const equipe = avecVentes.reduce((x, e) => ({ services: x.services + e.tot.services, produits: x.produits + e.tot.produits,
+      commServices: x.commServices + e.tot.commServices, commProduits: x.commProduits + e.tot.commProduits }),
+      { services:0, produits:0, commServices:0, commProduits:0 });
+
+    doc.autoTable({
+      startY: 100, margin: { left: M, right: M },
+      head: [['Personne', 'Semaine', 'Services', 'Taux', 'Comm. services', 'Produits', 'Comm. produits', 'Commission']],
+      body: corps,
+      foot: [['Équipe', '', commArgentPdf(equipe.services), '', commArgentPdf(equipe.commServices),
+              commArgentPdf(equipe.produits), commArgentPdf(equipe.commProduits), commArgentPdf(equipe.commServices + equipe.commProduits)]],
+      theme: 'plain',
+      styles: { font:'helvetica', fontSize:9, cellPadding:{ top:3.5, bottom:3.5, left:6, right:6 }, textColor:[32, 48, 47] },
+      rowPageBreak: 'avoid',
+      headStyles: { fillColor: TEAL, textColor: 255, fontStyle:'bold', fontSize:8.5 },
+      footStyles: { fillColor: TEAL, textColor: 255, fontStyle:'bold' },
+      columnStyles: { 0:{ fontStyle:'bold', cellWidth:90 }, 1:{ cellWidth:170 }, 2:{ halign:'right' }, 3:{ halign:'right', cellWidth:44 },
+                      4:{ halign:'right' }, 5:{ halign:'right' }, 6:{ halign:'right' }, 7:{ halign:'right', fontStyle:'bold' } },
+      didParseCell: d => {
+        if(d.section === 'head' && d.column.index >= 2) d.cell.styles.halign = 'right';
+        if(d.section === 'foot' && d.column.index >= 2) d.cell.styles.halign = 'right';
+        if(d.section === 'body' && d.row.raw && d.row.raw.estTotal){
+          d.cell.styles.fillColor = SABLE; d.cell.styles.fontStyle = 'bold';
+        }
+      },
+      didDrawCell: d => {
+        // Un filet sous le total de chaque personne, pour séparer les blocs.
+        if(d.section === 'body' && d.row.raw && (d.row.raw.estTotal || !plusieurs)){
+          doc.setDrawColor(201, 211, 210); doc.setLineWidth(0.6);
+          doc.line(d.cell.x, d.cell.y + d.cell.height, d.cell.x + d.cell.width, d.cell.y + d.cell.height);
+        }
+      }
+    });
+
+    let y = doc.lastAutoTable.finalY + 18;
+    doc.setFont('helvetica', 'normal'); doc.setFontSize(8.5); doc.setTextColor(...GRIS);
+    if(sansVentes.length){ doc.text('Aucune vente dans la période : ' + sansVentes.join(', ') + '.', M, y); y += 13; }
+    const sansGrille = avecVentes.filter(e => !e.tiers.length).map(e => e.emp.name);
+    if(sansGrille.length){
+      doc.setTextColor(155, 58, 34);
+      doc.text('Sans grille de commission, donc à 0 % sur les services : ' + sansGrille.join(', ') + ' — à créer dans Calcul commissions.', M, y); y += 13;
+      doc.setTextColor(...GRIS);
+    }
+    doc.text('Le taux du palier atteint dans la semaine s’applique à tout le montant de services de cette semaine. Les cartes-cadeaux vendues ne comptent pas.', M, y);
+
+    const pages = doc.internal.getNumberOfPages();
+    for(let i = 1; i <= pages; i++){
+      doc.setPage(i); doc.setFontSize(8); doc.setTextColor(...GRIS);
+      doc.text('page ' + i + ' de ' + pages, L - M, doc.internal.pageSize.getHeight() - 22, { align:'right' });
+    }
+
+    const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+    doc.save('Commissions ' + iso(periode.start) + ' au ' + iso(dernier) + '.pdf');
+  }catch(e){
+    console.error(e);
+    alert('Le rapport PDF n’a pas pu être créé. Vérifie la connexion Internet et réessaie.\n\n' + (e && e.message ? e.message : e));
+  }finally{
+    if(bouton){ bouton.disabled = false; bouton.textContent = 'Rapport PDF'; }
+  }
 }
 
 function basculerGrille(employeeId){
