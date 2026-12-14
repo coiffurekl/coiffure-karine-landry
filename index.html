@@ -169,6 +169,11 @@
   .date-center{ position:absolute; left:50%; top:50%; transform:translate(calc(-50% - 40px),-50%); }
   .date-nav{ display:flex; align-items:center; gap:16px; position:relative; }
   .date-pill .day{ text-transform:capitalize; opacity:1; font-weight:700; font-size:26px; display:block; }
+  /* Vue semaine d'une coiffeuse : « Dans 3 semaines » au-dessus des dates, comme dans AssistTheo
+     (demandé par Martin le 14 déc. 2026). Vide en vue journée : la pastille reste comme avant. */
+  .date-pill-centre{ display:flex; flex-direction:column; align-items:center; text-align:center; }
+  .date-pill .rel{ font-size:14px; font-weight:700; letter-spacing:.09em; text-transform:uppercase; opacity:.85; margin-bottom:2px; }
+  .date-pill .rel:empty{ display:none; }
   .date-arrow{ font-size:32px; line-height:1; }
   .today-reset{
     width:58px; height:58px; border-radius:50%; background:var(--paper2); border:1px solid var(--line);
@@ -1656,6 +1661,7 @@
     .date-nav{ justify-content:center; gap:8px; }
     .date-pill{ flex:1; justify-content:center; gap:8px; padding:10px 12px; font-size:14px; }
     .date-pill .day{ font-size:15px; }
+    .date-pill .rel{ font-size:10.5px; margin-bottom:1px; }
     .date-arrow{ font-size:20px; }
     .today-reset{ width:38px; height:38px; font-size:18px; flex-shrink:0; }
     .hor-head-right{ margin-left:0; justify-content:space-between; }
@@ -2009,7 +2015,7 @@
           <span class="today-reset clickable" id="todayResetBtn" onclick="goToToday()" title="Revenir à aujourd'hui">&#8634;</span>
           <div class="date-pill">
             <span class="date-arrow clickable" onclick="shiftHoraireDate(-1)">&lsaquo;</span>
-            <span class="clickable" onclick="toggleDatePicker(event)"><span class="day" id="horaireDay">...</span></span>
+            <span class="clickable date-pill-centre" onclick="toggleDatePicker(event)"><span class="rel" id="horaireRel"></span><span class="day" id="horaireDay">...</span></span>
             <span class="date-arrow clickable" onclick="shiftHoraireDate(1)">&rsaquo;</span>
           </div>
         </div>
@@ -11173,17 +11179,33 @@ function buildAxis(){
   axis.dataset.built = '1';
 }
 
+// Combien de semaines séparent la semaine affichée de la semaine d'aujourd'hui (lundi à dimanche).
+// Compté en jours du calendrier, et non en millisecondes, pour ne pas dériver au changement d'heure.
+function horaireEcartSemaines(lundiAffiche){
+  const l = getWeekStart(new Date());
+  const a = Date.UTC(lundiAffiche.getFullYear(), lundiAffiche.getMonth(), lundiAffiche.getDate());
+  const b = Date.UTC(l.getFullYear(), l.getMonth(), l.getDate());
+  const n = Math.round((a - b) / (7 * 86400000));
+  if(n === 0) return 'Cette semaine';
+  if(n === 1) return 'La semaine prochaine';
+  if(n === -1) return 'La semaine passée';
+  return n > 0 ? 'Dans ' + n + ' semaines' : 'Il y a ' + (-n) + ' semaines';
+}
+
 function updateHoraireDateLabel(){
   const dayEl = document.getElementById('horaireDay');
   const resetBtn = document.getElementById('todayResetBtn');
   if(!dayEl || !resetBtn) return;
+  const relEl = document.getElementById('horaireRel');
   if(horaireViewMode === 'week'){
     const start = getWeekStart(currentViewDate);
     const end = new Date(start); end.setDate(end.getDate()+6);
     const fmt = (d) => d.toLocaleDateString('fr-CA', { day:'numeric', month:'long' });
     dayEl.textContent = fmt(start) + ' – ' + fmt(end);
+    if(relEl) relEl.textContent = horaireEcartSemaines(start);
   } else {
     dayEl.textContent = currentViewDate.toLocaleDateString('fr-CA', { weekday:'long', day:'numeric', month:'long' });
+    if(relEl) relEl.textContent = '';
   }
   const isToday = currentViewDate.toDateString() === new Date().toDateString();
   resetBtn.classList.toggle('is-today', isToday);
