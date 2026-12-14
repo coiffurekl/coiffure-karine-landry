@@ -92,6 +92,38 @@
   .glow{ position:absolute; width:420px; height:420px; border-radius:50%; background:radial-gradient(circle, rgba(220,180,165,.5), rgba(220,180,165,0) 70%); }
   .patron{ position:relative; z-index:2; height:490px; filter:drop-shadow(0 18px 26px rgba(20,40,40,.28)); }
   .footer-note{ text-align:center; color:var(--ink-soft); opacity:.5; font-size:10.5px; margin-top:4px; }
+  /* Lien « Liste d'achats » en bas à droite de la page couverture, en face de « Zone Gestionnaire ».
+     margin-left:auto : il reste à droite même quand le lien Gestionnaire est caché (compte de coiffeuse). */
+  .achats-lien{ margin-left:auto; }
+  .achats-compte{ display:inline-flex; align-items:center; justify-content:center; min-width:19px; height:19px; padding:0 6px;
+    border-radius:999px; background:var(--teal-dk); color:#fff; font-size:11px; letter-spacing:0; font-weight:600; }
+  .achats-compte:empty{ display:none; }
+  /* Écran Liste d'achats */
+  .achats-carte{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:18px 20px; }
+  .achats-ajout{ display:flex; gap:8px; }
+  .achats-ajout input{ flex:1; min-width:0; height:48px; padding:0 15px; border:1px solid var(--line); border-radius:12px;
+    font-family:'Josefin Sans'; font-size:16px; color:var(--ink); background:#fff; }
+  .achats-ajout button{ flex:0 0 auto; height:48px; padding:0 20px; border:0; border-radius:12px; background:var(--teal-dk); color:#fff;
+    font-family:'Josefin Sans'; font-size:15px; font-weight:600; letter-spacing:.03em; cursor:pointer; }
+  .achats-ajout button:disabled{ opacity:.6; cursor:default; }
+  .achats-etat{ font-family:'Josefin Sans'; font-size:13px; color:#9B3A22; min-height:0; margin-top:6px; }
+  .achats-etat:empty{ display:none; }
+  .achats-liste{ margin-top:10px; }
+  .achats-ligne{ display:flex; align-items:center; gap:12px; padding:11px 2px; border-bottom:1px solid var(--line); }
+  .achats-ligne:last-child{ border-bottom:0; }
+  .achats-rond{ flex:0 0 auto; width:28px; height:28px; border-radius:50%; border:2px solid var(--teal-dk); background:#fff;
+    cursor:pointer; display:flex; align-items:center; justify-content:center; color:#fff; font-size:15px; padding:0; }
+  .achats-rond:focus-visible, .achats-x:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
+  .achats-texte{ flex:1; min-width:0; font-family:'Josefin Sans'; font-size:16.5px; color:var(--ink); overflow-wrap:anywhere; }
+  .achats-qui{ display:block; font-size:12px; color:var(--ink-soft); margin-top:2px; }
+  .achats-x{ flex:0 0 auto; width:32px; height:32px; border:0; background:none; color:var(--ink-soft); font-size:20px; cursor:pointer; border-radius:8px; }
+  .achats-x:hover{ color:#9B3A22; background:var(--paper2); }
+  .achats-vide{ padding:18px 4px 8px; font-family:'Josefin Sans'; font-size:15px; color:var(--ink-soft); }
+  .achats-faits{ margin-top:22px; }
+  .achats-faits h2{ font-family:'Josefin Sans'; font-size:12.5px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-soft); margin:0 0 6px; }
+  .achats-faits .achats-ligne{ border-bottom-color:transparent; padding:7px 2px; }
+  .achats-faits .achats-rond{ background:var(--teal-dk); }
+  .achats-faits .achats-texte{ text-decoration:line-through; color:var(--ink-soft); }
 
   /* ================= INTERNAL NAV ================= */
   .app-nav{
@@ -1598,6 +1630,7 @@
     .col.right .brush-content{ padding:31% 12% 21% 40% !important; align-items:flex-end !important; text-align:right !important; }
     .brush-content .lbl{ white-space:normal; font-size:11.5px; line-height:1.18; }
     .bottombar{ flex-direction:column; gap:10px; align-items:center; padding-top:14px; text-align:center; }
+    .achats-lien{ margin-left:0; }
     .footer-note{ margin-top:10px; }
 
     /* ---- Barre de navigation interne (toutes les pages sauf la couverture) ---- */
@@ -1929,8 +1962,32 @@
     </div>
     <div class="bottombar">
       <div class="zone-link clickable" onclick="go('screen-comptable')">Zone Gestionnaire &#128274;</div>
+      <div class="zone-link clickable achats-lien" onclick="go('screen-achats')">Liste d’achats<span id="achatsCompte" class="achats-compte" aria-label="articles à acheter"></span></div>
     </div>
     <div class="footer-note">La Coiffure par Karine Landry — maquette</div>
+  </div>
+</div>
+
+<!-- ======================= LISTE D'ACHATS ======================= -->
+<!-- Demandé par Martin le 14 déc. 2026 : noter les petites choses du quotidien à acheter pour le salon
+     (papier de toilette, mouchoirs, café, lait…). Une seule liste partagée par toute l'équipe. -->
+<div class="screen" id="screen-achats">
+  <div class="app-nav">
+    <div class="nav-left"><img class="clickable" onclick="go('screen-cover')" data-imgref="g1"><div class="nav-links"><span class="clickable" onclick="go('screen-horaire')">Horaire</span><span class="clickable" onclick="go('screen-facture')">Facturation</span><span class="clickable" onclick="goToClientsTab()">Clients</span><span class="clickable" onclick="go('screen-prix')">Prix</span></div></div>
+    <div class="nav-links"><span class="clickable" onclick="go('screen-comptable')">Gestionnaire</span><span class="clickable" onclick="go('screen-performances')">Mes performances</span></div>
+  </div>
+  <div class="app-shell">
+    <div class="page-head"><h1><span class="clickable" onclick="go('screen-cover')" title="Retour">&larr;</span> Liste d’achats</h1></div>
+    <p class="crep-hint">Ce qu’il faut acheter pour le salon : papier de toilette, mouchoirs, café, lait… Tout le monde voit la même liste. Touche le rond quand c’est acheté.</p>
+    <div class="achats-carte">
+      <form class="achats-ajout" onsubmit="event.preventDefault(); ajouterAchat();">
+        <input id="achatsTexte" type="text" maxlength="120" autocomplete="off" placeholder="Ajouter un article (ex. : lait)" aria-label="Article à ajouter">
+        <button type="submit" id="achatsAjoutBtn">Ajouter</button>
+      </form>
+      <div id="achatsEtat" class="achats-etat" role="status"></div>
+      <div id="achatsListe" class="achats-liste"><div class="list-msg">Chargement…</div></div>
+    </div>
+    <div id="achatsFaits" class="achats-faits"></div>
   </div>
 </div>
 
@@ -3390,6 +3447,8 @@ function performGo(id){
   if(id === 'screen-comptable-taxes') loadComptableTaxes();
   if(id === 'screen-performances') loadPerformances();
   if(id === 'screen-caisse') enterCaisseScreen();
+  if(id === 'screen-achats') loadAchats();
+  if(id === 'screen-cover') majCompteAchats();
 }
 
 function openComptablePinModal(targetId){
@@ -5454,6 +5513,7 @@ async function chargerMonRole(){
   monRole = ligne.role;
   monEmployeeId = ligne.employee_id;
   monNom = ligne.employees ? ligne.employees.name : null;
+  majCompteAchats();
 }
 
 // Un seul balayage du document : les liens vers les deux zones réservées sont éparpillés dans
@@ -7835,6 +7895,99 @@ async function traiterCodeScan(code){
     + (produit.supplier_sku ? ' · code '+escapeHtml(produit.supplier_sku) : '')+'</span>';
   document.getElementById('scanInconnu').innerHTML = '';
   return chargerScansDuJour();
+}
+
+/* ---- Liste d'achats ----
+   Une seule liste pour tout le salon (table liste_achats). Un article coché passe dans
+   « Achetés » et y reste 7 jours, pour pouvoir le remettre si on s'est trompé. */
+let achatsCache = [];
+
+async function majCompteAchats(){
+  const pastille = document.getElementById('achatsCompte');
+  if(!pastille) return;
+  const { count, error } = await sbClient.from('liste_achats').select('id', { count:'exact', head:true }).is('achete_le', null);
+  pastille.textContent = (!error && count) ? String(count) : '';
+}
+
+async function loadAchats(){
+  const liste = document.getElementById('achatsListe');
+  const depuis = new Date(Date.now() - 7 * 86400000).toISOString();
+  const { data, error } = await sbClient.from('liste_achats')
+    .select('id, texte, ajoute_par, ajoute_le, achete_le, achete_par')
+    .or('achete_le.is.null,achete_le.gte.' + depuis)
+    .order('ajoute_le', { ascending:true }).order('id');
+  if(error){ console.error(error); liste.innerHTML = '<div class="achats-vide">La liste n’a pas pu être chargée. Vérifie la connexion Internet.</div>'; return; }
+  achatsCache = data || [];
+  renderAchats();
+}
+
+function achatsDate(iso){
+  const d = new Date(iso);
+  return d.toLocaleDateString('fr-CA', { day:'numeric', month:'short' }).replace('.', '');
+}
+
+function renderAchats(){
+  const aFaire = achatsCache.filter(a => !a.achete_le);
+  const faits = achatsCache.filter(a => a.achete_le).sort((a, b) => new Date(b.achete_le) - new Date(a.achete_le));
+  const ligne = (a, fait) =>
+    '<div class="achats-ligne">' +
+      '<button type="button" class="achats-rond" title="' + (fait ? 'Remettre dans la liste' : 'Marquer comme acheté') + '" ' +
+        'aria-label="' + (fait ? 'Remettre ' : 'Acheté : ') + escapeHtml(a.texte) + '" onclick="basculerAchat(' + a.id + ')">' + (fait ? '&#10003;' : '') + '</button>' +
+      '<span class="achats-texte">' + escapeHtml(a.texte) +
+        '<span class="achats-qui">' + (fait
+          ? 'Acheté le ' + achatsDate(a.achete_le) + (a.achete_par ? ' par ' + escapeHtml(a.achete_par) : '')
+          : 'Ajouté le ' + achatsDate(a.ajoute_le) + (a.ajoute_par ? ' par ' + escapeHtml(a.ajoute_par) : '')) + '</span></span>' +
+      (fait ? '' : '<button type="button" class="achats-x" title="Retirer de la liste" aria-label="Retirer ' + escapeHtml(a.texte) + '" onclick="retirerAchat(' + a.id + ')">&times;</button>') +
+    '</div>';
+  document.getElementById('achatsListe').innerHTML = aFaire.length
+    ? aFaire.map(a => ligne(a, false)).join('')
+    : '<div class="achats-vide">Rien à acheter pour l’instant.</div>';
+  document.getElementById('achatsFaits').innerHTML = faits.length
+    ? '<h2>Achetés ces 7 derniers jours</h2>' + faits.map(a => ligne(a, true)).join('')
+    : '';
+  const pastille = document.getElementById('achatsCompte');
+  if(pastille) pastille.textContent = aFaire.length ? String(aFaire.length) : '';
+}
+
+function achatsQui(){ return monNom || nomDuCompte(); }
+
+async function ajouterAchat(){
+  const champ = document.getElementById('achatsTexte');
+  const etat = document.getElementById('achatsEtat');
+  const texte = champ.value.replace(/\s+/g, ' ').trim();
+  etat.textContent = '';
+  if(!texte){ champ.focus(); return; }
+  // Déjà dans la liste (sans tenir compte des accents ni des majuscules) : on ne le met pas deux fois.
+  const deja = achatsCache.find(a => !a.achete_le && texteSimple(a.texte) === texteSimple(texte));
+  if(deja){ etat.textContent = '« ' + deja.texte + ' » est déjà dans la liste.'; champ.select(); return; }
+  const bouton = document.getElementById('achatsAjoutBtn');
+  bouton.disabled = true;
+  const { data, error } = await sbClient.from('liste_achats').insert({ texte, ajoute_par: achatsQui() }).select('id, texte, ajoute_par, ajoute_le, achete_le, achete_par');
+  bouton.disabled = false;
+  if(error || !data || !data.length){ etat.textContent = 'L’article n’a pas été ajouté : ' + ((error && error.message) || 'réessaie.'); return; }
+  achatsCache.push(data[0]);
+  champ.value = '';
+  champ.focus();
+  renderAchats();
+}
+
+async function basculerAchat(id){
+  const a = achatsCache.find(x => x.id === id);
+  if(!a) return;
+  const maj = a.achete_le ? { achete_le: null, achete_par: null } : { achete_le: new Date().toISOString(), achete_par: achatsQui() };
+  const { data, error } = await sbClient.from('liste_achats').update(maj).eq('id', id).select('id, achete_le, achete_par');
+  if(error || !data || !data.length){ document.getElementById('achatsEtat').textContent = 'Le changement n’a pas été enregistré. Réessaie.'; return; }
+  Object.assign(a, data[0]);
+  renderAchats();
+}
+
+async function retirerAchat(id){
+  const a = achatsCache.find(x => x.id === id);
+  if(!a || !confirm('Retirer « ' + a.texte + ' » de la liste ?')) return;
+  const { error } = await sbClient.from('liste_achats').delete().eq('id', id);
+  if(error){ document.getElementById('achatsEtat').textContent = 'L’article n’a pas été retiré. Réessaie.'; return; }
+  achatsCache = achatsCache.filter(x => x.id !== id);
+  renderAchats();
 }
 
 function nomDuCompte(){
