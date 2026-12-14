@@ -537,6 +537,12 @@
      que la marge ajoutée à l'intérieur) — la marge doit être sur .hor-head-right lui-même pour
      créer un vrai espace visible avant le bouton, loin du pilule de dates. */
   .hor-head-right{ display:flex; align-items:center; gap:14px; margin-left:28px; }
+  /* Réservation en ligne : avis dans le haut de l'Horaire, visible seulement quand une demande attend
+     (remplace le courriel au salon, à la demande de Martin le 14 déc. 2026). */
+  .enl-horaire-btn{ display:flex; align-items:center; gap:8px; background:#FBEDE6; color:#9B3A22; border:1px solid #E5B9A6; border-radius:999px;
+    padding:10px 14px 10px 18px; font-family:'Josefin Sans'; font-weight:700; font-size:13px; letter-spacing:.03em; cursor:pointer; white-space:nowrap; }
+  .enl-horaire-btn:hover{ background:#F7DFD3; }
+  .enl-horaire-btn:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
   .next-avail-btn{ display:flex; align-items:center; gap:8px; background:var(--sage); color:#fff; border:none; border-radius:999px; padding:12px 20px; font-family:'Josefin Sans'; font-weight:600; font-size:13px; letter-spacing:.03em; cursor:pointer; white-space:nowrap; }
   .next-avail-btn:hover{ filter:brightness(1.14); }
   /* L'attribut hidden doit TOUJOURS cacher. Sans cette règle, un style comme display:flex l'emporte
@@ -1240,6 +1246,7 @@
   .comptable-hub-btn-services{ background:#6E7C5A; }
   .comptable-hub-btn-produits{ background:#8C7A4E; }
   .comptable-hub-btn-coordonnees{ background:#6B5A8C; }
+  .comptable-hub-btn-enligne{ background:#A65A3C; }
   .comptable-hub-separateur{ font-family:'Josefin Sans'; font-size:11px; letter-spacing:.16em;
     text-transform:uppercase; color:rgba(255,255,255,.55); text-align:center; margin:12px 0 -2px; }
   .comptable-hub-shortcut{ display:flex; align-items:center; justify-content:center; gap:12px; margin-top:30px; }
@@ -1711,6 +1718,7 @@
     .today-reset{ width:38px; height:38px; font-size:18px; flex-shrink:0; }
     .hor-head-right{ margin-left:0; justify-content:space-between; }
     .next-avail-btn{ padding:8px 12px; font-size:11px; gap:6px; }
+    .enl-horaire-btn{ padding:7px 10px 7px 12px; font-size:11px; gap:6px; }
     .next-avail-btn svg{ width:14px; height:14px; }
     .db-badge{ font-size:8.5px; padding:5px 8px; }
 
@@ -2066,6 +2074,7 @@
         </div>
       </div>
       <div class="hor-head-right">
+        <button type="button" class="enl-horaire-btn" id="enlHoraireBtn" style="display:none;" onclick="go('screen-rdv')" title="Demandes de rendez-vous faites en ligne, à approuver">Demandes en ligne <span id="enlCompteHoraire" class="enl-pastille"></span></button>
         <button type="button" class="next-avail-btn" onclick="openNextAvailModal()">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"></circle><polyline points="12 7 12 12 16 14"></polyline></svg>
           Prochaine dispo
@@ -2114,18 +2123,31 @@
   </div>
   <div class="app-shell wide">
     <div class="page-head"><h1><span class="clickable" onclick="go('screen-cover')" title="Retour">&larr;</span> Rendez-vous en ligne</h1></div>
-    <p class="crep-hint">Les clients réservent eux-mêmes sur la page en ligne. Chaque demande attend ici : elle n’est confirmée au client (par texto) qu’une fois acceptée.</p>
+    <p class="crep-hint">Les clients réservent eux-mêmes sur la page en ligne. Chaque demande attend ici : elle n’est confirmée au client (par texto) qu’une fois acceptée. Toute personne connectée peut accepter ou refuser.</p>
     <div class="enl-bloc">
       <h2 class="enl-titre">Demandes à approuver <span id="enlCompteTitre" class="enl-pastille"></span></h2>
       <div id="enlDemandes"><div class="list-msg">Chargement…</div></div>
     </div>
-    <div class="enl-bloc" id="enlReglagesBloc">
-      <h2 class="enl-titre">Réglages</h2>
-      <div id="enlReglages"><div class="list-msg">Chargement…</div></div>
-    </div>
     <div class="enl-bloc">
       <h2 class="enl-titre">Dernières demandes acceptées</h2>
       <div id="enlRecentes"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= ZONE GESTIONNAIRE : Rendez-vous en ligne (réglages) ======================= -->
+<!-- Demandé par Martin le 14 déc. 2026 : les réglages dans la Zone Gestionnaire, et le pinceau de la
+     page couverture seulement pour approuver les demandes. -->
+<div class="screen" id="screen-comptable-enligne">
+  <div class="app-nav">
+    <div class="nav-left"><img class="clickable" onclick="go('screen-cover')" data-imgref="g1"><div class="nav-links"><span class="clickable" onclick="go('screen-horaire')">Horaire</span><span class="clickable" onclick="go('screen-facture')">Facturation</span><span class="clickable" onclick="goToClientsTab()">Clients</span><span class="clickable" onclick="go('screen-prix')">Prix</span></div></div>
+    <div class="nav-links"><span class="clickable" onclick="go('screen-comptable')">Gestionnaire</span><span class="clickable" onclick="go('screen-performances')">Mes performances</span></div>
+  </div>
+  <div class="app-shell wide">
+    <div class="page-head"><h1><span class="clickable" onclick="go('screen-comptable')" title="Retour">&larr;</span> Rendez-vous en ligne — réglages</h1></div>
+    <p class="crep-hint">Ce que les clients peuvent réserver eux-mêmes sur la page en ligne. Les demandes s’approuvent avec le pinceau « Rendez-vous en ligne » de la page couverture.</p>
+    <div class="enl-bloc">
+      <div id="enlReglages"><div class="list-msg">Chargement…</div></div>
     </div>
   </div>
 </div>
@@ -3087,6 +3109,7 @@
         <button type="button" class="comptable-hub-btn comptable-hub-btn-services" onclick="go('screen-services-edit')">Services et prix</button>
         <button type="button" class="comptable-hub-btn comptable-hub-btn-produits" onclick="go('screen-produits')">Produits</button>
         <button type="button" class="comptable-hub-btn comptable-hub-btn-coordonnees" onclick="go('screen-business-settings')">Coordonnées d'affaires</button>
+        <button type="button" class="comptable-hub-btn comptable-hub-btn-enligne" onclick="go('screen-comptable-enligne')">Rendez-vous en ligne</button>
       </div>
       <p class="comptable-hub-taxlink"><span class="clickable" onclick="go('screen-comptable-taxes')">Rapport de taxes?</span></p>
       <p class="comptable-hub-taxlink"><span class="clickable" onclick="openComptablePinChangeModal()">Changer le code d'accès</span></p>
@@ -3505,6 +3528,7 @@ function performGo(id){
   if(id === 'screen-caisse') enterCaisseScreen();
   if(id === 'screen-achats') loadAchats();
   if(id === 'screen-rdv') loadEnLigne();
+  if(id === 'screen-comptable-enligne') chargerEnLigneReglages();
   if(id === 'screen-cover'){ majCompteAchats(); majCompteEnLigne(); }
 }
 
@@ -8060,7 +8084,9 @@ async function majCompteEnLigne(){
   const { count, error } = await sbClient.from('appointments').select('id', { count:'exact', head:true })
     .eq('en_ligne_statut', 'en_attente').gte('start_at', new Date(Date.now() - 86400000).toISOString());
   const n = (!error && count) ? String(count) : '';
-  ['enlCompteCouverture', 'enlCompteTitre'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = n; });
+  ['enlCompteCouverture', 'enlCompteTitre', 'enlCompteHoraire'].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = n; });
+  const bouton = document.getElementById('enlHoraireBtn');
+  if(bouton) bouton.style.display = n ? 'flex' : 'none';
 }
 
 function enlQuand(iso){
@@ -8087,7 +8113,6 @@ async function loadEnLigne(){
     : '<div class="enl-vide">Aucune demande en attente.</div>';
   majCompteEnLigne();
   chargerEnLigneRecentes();
-  chargerEnLigneReglages();
 }
 
 function enlBoutonsHtml(id){
@@ -8152,10 +8177,8 @@ async function chargerEnLigneRecentes(){
 
 async function chargerEnLigneReglages(){
   const zone = document.getElementById('enlReglages');
-  const bloc = document.getElementById('enlReglagesBloc');
   if(!zone) return;
-  if(!estGestionnaire()){ if(bloc) bloc.style.display = 'none'; return; }
-  if(bloc) bloc.style.display = '';
+  if(!estGestionnaire()){ zone.innerHTML = '<div class="enl-vide">Ces réglages sont réservés à la gestion.</div>'; return; }
   const [{ data: bs }, { data: emps }, { data: es }] = await Promise.all([
     sbClient.from('business_settings').select('en_ligne_ouvert, en_ligne_delai_minutes').eq('id', 1).limit(1),
     sbClient.from('employees').select('id, name, active, reservable_en_ligne').order('sort_order'),
@@ -13769,6 +13792,7 @@ async function getInvoicedApptIds(apptIds){
 }
 
 async function loadHoraire(){
+  majCompteEnLigne();      // l'avis « Demandes en ligne » du haut de l'Horaire suit chaque rechargement
   buildAxis();
   updateHoraireDateLabel();
   updatePatronBadge();
