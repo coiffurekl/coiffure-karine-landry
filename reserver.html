@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Prendre rendez-vous — La Coiffure par Karine Landry</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#F6ECE5">
+<meta name="description" content="Prenez rendez-vous en ligne à La Coiffure par Karine Landry.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,600&family=Josefin+Sans:wght@400;600;700&family=Poppins:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --fond:#F6ECE5; --carte:#FFFDFB; --encre:#20302F; --doux:#5B6E6C; --sarcelle:#1B4C51; --sarcelle2:#27656C;
+    --sable:#FBF4EF; --ligne:rgba(32,48,47,.12); --erreur:#9B3A22;
+  }
+  *{ box-sizing:border-box }
+  body{ margin:0; min-height:100vh; padding:22px 16px 40px; background:var(--fond); color:var(--encre); font-family:'Poppins',sans-serif; }
+  .page{ max-width:520px; margin:0 auto; }
+  .logo{ display:block; margin:0 auto 6px; max-width:min(70%,230px); height:auto; }
+  h1{ font-family:'Playfair Display',serif; font-weight:600; font-size:26px; text-align:center; margin:14px 0 2px; color:var(--sarcelle); }
+  .avec{ text-align:center; font-family:'Josefin Sans',sans-serif; font-size:15px; color:var(--doux); margin:0 0 20px; }
+  .carte{ background:var(--carte); border:1px solid var(--ligne); border-radius:18px; padding:20px 18px; margin-bottom:14px;
+    box-shadow:0 8px 30px rgba(32,48,47,.07); }
+  .etape{ display:flex; align-items:baseline; gap:10px; margin:0 0 12px; font-family:'Josefin Sans',sans-serif; font-size:13px;
+    font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--sarcelle2); }
+  .etape .resume{ margin-left:auto; text-transform:none; letter-spacing:0; font-weight:600; font-size:14px; color:var(--encre); text-align:right; }
+  .etape .changer{ border:0; background:none; color:var(--sarcelle2); text-decoration:underline; font:inherit; font-size:13px; cursor:pointer; padding:0 0 0 8px; }
+  .inactive{ opacity:.45; pointer-events:none; }
+  /* Services */
+  .services{ display:flex; flex-direction:column; gap:8px; }
+  .service{ display:flex; align-items:center; gap:12px; width:100%; text-align:left; padding:14px 15px; border:1px solid var(--ligne);
+    border-radius:13px; background:#fff; cursor:pointer; font:inherit; color:inherit; }
+  .service:hover{ border-color:var(--sarcelle2); }
+  .service .nom{ flex:1; font-family:'Josefin Sans',sans-serif; font-size:17px; font-weight:600; }
+  .service .detail{ font-size:13px; color:var(--doux); text-align:right; line-height:1.35; }
+  .service .detail b{ display:block; color:var(--encre); font-size:15px; }
+  /* Semaine et jours */
+  .semaine{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+  .semaine button{ width:42px; height:42px; border-radius:50%; border:1px solid var(--ligne); background:#fff; color:var(--sarcelle);
+    font-size:22px; cursor:pointer; flex:0 0 auto; }
+  .semaine button:disabled{ opacity:.3; cursor:default; }
+  .semaine .titre{ text-align:center; font-family:'Josefin Sans',sans-serif; }
+  .semaine .titre b{ display:block; font-size:12.5px; letter-spacing:.08em; text-transform:uppercase; color:var(--sarcelle2); }
+  .semaine .titre span{ font-size:14.5px; }
+  .jours{ display:grid; grid-template-columns:repeat(7, 1fr); gap:5px; }
+  .jour{ padding:8px 0 7px; border:1px solid var(--ligne); border-radius:11px; background:#fff; cursor:pointer; font:inherit; color:inherit;
+    display:flex; flex-direction:column; align-items:center; gap:1px; }
+  .jour .js{ font-family:'Josefin Sans',sans-serif; font-size:11px; text-transform:uppercase; letter-spacing:.05em; color:var(--doux); }
+  .jour .jn{ font-family:'Josefin Sans',sans-serif; font-size:18px; font-weight:700; }
+  .jour .jp{ width:6px; height:6px; border-radius:50%; background:var(--sarcelle2); margin-top:2px; }
+  .jour:disabled{ cursor:default; opacity:.35; }
+  .jour:disabled .jp{ background:transparent; }
+  .jour.choisi{ background:var(--sarcelle); border-color:var(--sarcelle); color:#fff; }
+  .jour.choisi .js{ color:rgba(255,255,255,.8); }
+  .jour.choisi .jp{ background:#fff; }
+  .heures{ display:grid; grid-template-columns:repeat(auto-fill, minmax(78px, 1fr)); gap:7px; margin-top:14px; }
+  .heure{ padding:11px 0; border:1px solid var(--sarcelle2); border-radius:10px; background:#fff; color:var(--sarcelle); font-family:'Josefin Sans',sans-serif;
+    font-size:16px; font-weight:600; cursor:pointer; }
+  .heure.choisi{ background:var(--sarcelle); color:#fff; }
+  .message{ font-size:14px; color:var(--doux); line-height:1.5; margin:12px 2px 0; }
+  .message button{ border:0; background:none; color:var(--sarcelle2); text-decoration:underline; font:inherit; cursor:pointer; padding:0; }
+  /* Coordonnées */
+  label{ display:block; font-family:'Josefin Sans',sans-serif; font-size:13px; font-weight:600; letter-spacing:.04em; margin:12px 0 5px; }
+  label .fac{ font-weight:400; color:var(--doux); letter-spacing:0; }
+  input, textarea{ width:100%; padding:12px 13px; border:1px solid var(--ligne); border-radius:11px; background:#fff; font:inherit; font-size:16px; color:var(--encre); }
+  input:focus, textarea:focus, button:focus-visible{ outline:2px solid var(--sarcelle2); outline-offset:1px; }
+  .deux{ display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .deux label{ margin-top:0; }
+  .piege{ position:absolute; left:-9999px; width:1px; height:1px; overflow:hidden; }
+  .recap{ background:var(--sable); border-radius:12px; padding:13px 15px; margin:16px 0 14px; font-size:14.5px; line-height:1.6; }
+  .recap b{ display:block; font-size:16px; }
+  .envoyer{ width:100%; padding:16px; border:0; border-radius:12px; background:var(--sarcelle); color:#fff; font-family:'Josefin Sans',sans-serif;
+    font-size:16px; font-weight:700; letter-spacing:.05em; cursor:pointer; }
+  .envoyer:disabled{ opacity:.6; cursor:default; }
+  .erreur{ color:var(--erreur); font-size:14px; margin-top:10px; min-height:0; }
+  .erreur:empty{ display:none; }
+  .fin{ text-align:center; }
+  .fin h2{ font-family:'Playfair Display',serif; font-weight:600; font-size:23px; color:var(--sarcelle); margin:4px 0 8px; }
+  .pied{ text-align:center; font-size:13.5px; color:var(--doux); line-height:1.6; margin-top:18px; }
+  .pied a{ color:var(--sarcelle2); font-weight:500; }
+  .chargement{ text-align:center; color:var(--doux); font-size:14px; padding:10px 0; }
+  @media (max-width:380px){ .jour .jn{ font-size:16px; } .deux{ grid-template-columns:1fr; } }
+  @media (prefers-reduced-motion:no-preference){ .carte{ transition:opacity .2s ease; } }
+</style>
+</head>
+<body>
+<main class="page">
+  <img class="logo" src="logo.png" alt="La Coiffure par Karine Landry">
+  <h1>Prendre rendez-vous</h1>
+  <p class="avec" id="avec"></p>
+  <div id="contenu"><div class="carte chargement">Un instant…</div></div>
+  <p class="pied" id="pied"></p>
+</main>
+
+<script>
+/* Réservation en ligne (14 déc. 2026). Cette page ne touche jamais la base : tout passe par la
+   fonction serveur reservation-en-ligne, qui ne renvoie que des heures libres (jamais un nom de
+   client) et vérifie elle-même chaque demande. Chaque demande doit ensuite être approuvée par le
+   salon avant d'être confirmée au client par texto. La clé ci-dessous est la clé publique du
+   projet : elle ne donne accès à rien sans compte. */
+const API = 'https://dbhfeldbciiewxwtwmcg.supabase.co/functions/v1/reservation-en-ligne';
+const CLE_PUBLIQUE = 'sb_publishable_sDlNQNWaX933EzyxSNd8gA_sGVys7_P';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+const etat = { config:null, personne:null, service:null, lundi:null, jours:{}, jour:null, heure:null, envoi:false };
+
+async function appeler(corps){
+  const r = await fetch(API, { method:'POST', headers:{ 'Content-Type':'application/json', apikey:CLE_PUBLIQUE, Authorization:'Bearer ' + CLE_PUBLIQUE }, body:JSON.stringify(corps) });
+  let d = {}; try{ d = await r.json(); }catch(e){}
+  if(!r.ok) { const err = new Error(d.error || 'Le service ne répond pas. Réessayez dans un moment.'); err.statut = r.status; err.donnees = d; throw err; }
+  return d;
+}
+
+/* ---------- Dates (en jours du calendrier local) ---------- */
+const iso = d => d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+const deIso = s => { const [a,m,j] = s.split('-').map(Number); return new Date(a, m-1, j); };
+const plusJours = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+function lundiDe(d){ return plusJours(d, -((d.getDay() + 6) % 7)); }
+const aujourdhui = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+function ecart(lundi){
+  const n = Math.round((Date.UTC(lundi.getFullYear(), lundi.getMonth(), lundi.getDate()) - Date.UTC(...(l => [l.getFullYear(), l.getMonth(), l.getDate()])(lundiDe(aujourdhui())))) / (7*86400000));
+  if(n === 0) return 'Cette semaine';
+  if(n === 1) return 'La semaine prochaine';
+  return 'Dans ' + n + ' semaines';
+}
+const moisCourt = d => d.toLocaleDateString('fr-CA', { day:'numeric', month:'long' });
+const jourLong = s => deIso(s).toLocaleDateString('fr-CA', { weekday:'long', day:'numeric', month:'long' });
+const heureLisible = h => { const [a,b] = h.split(':'); return parseInt(a,10) + ' h' + (b === '00' ? '' : ' ' + b); };
+const prix = p => p == null ? '' : p.toFixed(2).replace('.', ',') + ' $';
+const duree = m => m < 60 ? m + ' min' : Math.floor(m/60) + ' h' + (m % 60 ? ' ' + String(m % 60).padStart(2,'0') : '');
+
+/* ---------- Affichage ---------- */
+function afficher(){
+  const c = etat.config;
+  const p = etat.personne;
+  let html = '';
+  // 1. Le service
+  html += '<section class="carte"><div class="etape">1. Le service' +
+    (etat.service ? '<span class="resume">' + esc(etat.service.nom) + '<button class="changer" onclick="changerService()">changer</button></span>' : '') + '</div>';
+  if(!etat.service){
+    html += '<div class="services">' + p.services.map((s, i) =>
+      '<button class="service" onclick="choisirService(' + i + ')"><span class="nom">' + esc(s.nom) + '</span>' +
+      '<span class="detail">' + (s.prix != null ? '<b>' + prix(s.prix) + '</b>' : '') + duree(s.minutes) + '</span></button>').join('') + '</div>';
+  }
+  html += '</section>';
+  // 2. Le moment
+  html += '<section class="carte' + (etat.service ? '' : ' inactive') + '"><div class="etape">2. Le moment' +
+    (etat.heure ? '<span class="resume">' + esc(jourLong(etat.jour)) + ', ' + heureLisible(etat.heure) + '<button class="changer" onclick="changerMoment()">changer</button></span>' : '') + '</div>';
+  if(etat.service && !etat.heure) html += '<div id="calendrier">' + calendrierHtml() + '</div>';
+  html += '</section>';
+  // 3. Vos coordonnées
+  html += '<section class="carte' + (etat.heure ? '' : ' inactive') + '"><div class="etape">3. Vos coordonnées</div>';
+  if(etat.heure){
+    html += '<form id="formulaire" onsubmit="event.preventDefault(); envoyer();" novalidate>' +
+      '<div class="deux"><div><label for="prenom">Prénom</label><input id="prenom" autocomplete="given-name" required maxlength="40"></div>' +
+      '<div><label for="nom">Nom</label><input id="nom" autocomplete="family-name" required maxlength="60"></div></div>' +
+      '<label for="telephone">Cellulaire <span class="fac">(pour recevoir la confirmation par texto)</span></label>' +
+      '<input id="telephone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="418 555-1234" required>' +
+      '<label for="courriel">Courriel <span class="fac">(facultatif)</span></label><input id="courriel" type="email" inputmode="email" autocomplete="email">' +
+      '<label for="note">Une précision pour ' + esc(p.nom) + ' ? <span class="fac">(facultatif)</span></label><textarea id="note" rows="2" maxlength="300"></textarea>' +
+      '<div class="piege" aria-hidden="true"><label for="site">Site web</label><input id="site" tabindex="-1" autocomplete="off"></div>' +
+      '<div class="recap"><b>' + esc(etat.service.nom) + ' avec ' + esc(p.nom) + '</b>' + esc(jourLong(etat.jour)) + ' à ' + heureLisible(etat.heure) +
+        ' · ' + duree(etat.service.minutes) + (etat.service.prix != null ? ' · ' + prix(etat.service.prix) : '') + '</div>' +
+      '<button class="envoyer" id="btnEnvoyer" type="submit">Envoyer ma demande</button>' +
+      '<p class="message">Votre rendez-vous sera confirmé par texto dès que le salon aura accepté votre demande.</p>' +
+      '<div class="erreur" id="erreur" role="alert"></div></form>';
+  }
+  html += '</section>';
+  $('contenu').innerHTML = html;
+}
+
+function calendrierHtml(){
+  const lundi = etat.lundi, auj = aujourdhui();
+  const dimanche = plusJours(lundi, 6);
+  let h = '<div class="semaine"><button aria-label="Semaine précédente" onclick="changerSemaine(-1)"' + (lundi <= lundiDe(auj) ? ' disabled' : '') + '>&lsaquo;</button>' +
+    '<div class="titre"><b>' + ecart(lundi) + '</b><span>' + moisCourt(lundi) + ' – ' + moisCourt(dimanche) + '</span></div>' +
+    '<button aria-label="Semaine suivante" onclick="changerSemaine(1)">&rsaquo;</button></div>';
+  if(etat.chargement) return h + '<div class="chargement">Recherche des disponibilités…</div>';
+  h += '<div class="jours">';
+  for(let i = 0; i < 7; i++){
+    const d = plusJours(lundi, i), s = iso(d), libres = (etat.jours[s] || []).length;
+    h += '<button class="jour' + (etat.jour === s ? ' choisi' : '') + '"' + (libres ? '' : ' disabled') + ' onclick="choisirJour(\'' + s + '\')" aria-label="' + esc(jourLong(s)) + (libres ? '' : ', complet') + '">' +
+      '<span class="js">' + d.toLocaleDateString('fr-CA', { weekday:'short' }).replace('.', '') + '</span><span class="jn">' + d.getDate() + '</span><span class="jp"></span></button>';
+  }
+  h += '</div>';
+  const total = Object.values(etat.jours).reduce((n, l) => n + l.length, 0);
+  if(etat.jour && (etat.jours[etat.jour] || []).length){
+    h += '<div class="heures">' + etat.jours[etat.jour].map(x =>
+      '<button class="heure" onclick="choisirHeure(\'' + x + '\')">' + heureLisible(x) + '</button>').join('') + '</div>';
+  } else if(!total){
+    h += '<p class="message">Aucune disponibilité cette semaine. <button onclick="changerSemaine(1)">Voir la semaine suivante</button></p>';
+  } else {
+    h += '<p class="message">Choisissez une journée.</p>';
+  }
+  if(etat.avis) h += '<p class="message" style="color:var(--erreur)">' + esc(etat.avis) + '</p>';
+  return h;
+}
+
+/* ---------- Actions ---------- */
+async function chargerSemaine(){
+  etat.chargement = true; etat.jours = {}; afficher();
+  try{
+    const d = await appeler({ action:'dispos', personne_id:etat.personne.id, service_id:etat.service.id, debut:iso(etat.lundi), jours:7 });
+    etat.jours = d.jours || {};
+  }catch(e){ etat.avis = e.message; }
+  etat.chargement = false;
+  // La première journée libre de la semaine est choisie d'avance.
+  if(!etat.jour || !(etat.jours[etat.jour] || []).length){
+    etat.jour = Object.keys(etat.jours).sort().find(s => etat.jours[s].length) || null;
+  }
+  afficher();
+}
+
+// En choisissant un service, on saute directement à la première semaine qui a de la place.
+async function choisirService(i){
+  etat.service = etat.personne.services[i];
+  etat.heure = null; etat.jour = null; etat.avis = '';
+  etat.lundi = lundiDe(aujourdhui());
+  etat.chargement = true; afficher();
+  for(let n = 0; n < 12; n++){
+    try{
+      const d = await appeler({ action:'dispos', personne_id:etat.personne.id, service_id:etat.service.id, debut:iso(etat.lundi), jours:7 });
+      etat.jours = d.jours || {};
+    }catch(e){ etat.avis = e.message; break; }
+    if(Object.values(etat.jours).some(l => l.length)) break;
+    etat.lundi = plusJours(etat.lundi, 7);
+  }
+  etat.chargement = false;
+  etat.jour = Object.keys(etat.jours).sort().find(s => etat.jours[s].length) || null;
+  afficher();
+}
+function changerService(){ etat.service = null; etat.heure = null; etat.jour = null; afficher(); }
+function changerMoment(){ etat.heure = null; afficher(); }
+function changerSemaine(n){ etat.lundi = plusJours(etat.lundi, 7 * n); etat.jour = null; etat.avis = ''; chargerSemaine(); }
+function choisirJour(s){ etat.jour = s; etat.avis = ''; afficher(); }
+function choisirHeure(h){ etat.heure = h; afficher(); setTimeout(() => { const c = $('prenom'); if(c){ c.focus(); c.scrollIntoView({ behavior:'smooth', block:'center' }); } }, 50); }
+
+async function envoyer(){
+  if(etat.envoi) return;
+  const v = id => ($(id).value || '').trim();
+  const err = $('erreur'); err.textContent = '';
+  if(!v('prenom') || !v('nom')){ err.textContent = 'Écrivez votre prénom et votre nom.'; return; }
+  if(v('telephone').replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '').length !== 10){ err.textContent = 'Écrivez votre numéro de cellulaire à 10 chiffres.'; $('telephone').focus(); return; }
+  const bouton = $('btnEnvoyer');
+  etat.envoi = true; bouton.disabled = true; bouton.textContent = 'Envoi…';
+  try{
+    const d = await appeler({ action:'reserver', personne_id:etat.personne.id, service_id:etat.service.id, date:etat.jour, heure:etat.heure,
+      prenom:v('prenom'), nom:v('nom'), telephone:v('telephone'), courriel:v('courriel'), note:v('note'), site:v('site') });
+    $('contenu').innerHTML = '<section class="carte fin"><h2>Demande envoyée</h2>' +
+      '<div class="recap"><b>' + esc(etat.service.nom) + ' avec ' + esc(etat.personne.nom) + '</b>' + esc(jourLong(etat.jour)) + ' à ' + heureLisible(etat.heure) + '</div>' +
+      '<p class="message">Merci ' + esc(v('prenom')) + ' ! Le salon va regarder votre demande et vous confirmera votre rendez-vous par texto' +
+      (d.texto ? '. Vous venez de recevoir un texto de réception.' : '.') + '</p></section>';
+    window.scrollTo({ top:0, behavior:'smooth' });
+  }catch(e){
+    etat.envoi = false; bouton.disabled = false; bouton.textContent = 'Envoyer ma demande';
+    if(e.donnees && e.donnees.deja_prise){
+      etat.heure = null; etat.avis = e.message; await chargerSemaine();
+    } else err.textContent = e.message;
+  }
+}
+
+/* ---------- Démarrage ---------- */
+(async () => {
+  try{
+    const c = await appeler({ action:'config' });
+    etat.config = c;
+    const tel = c.salon && c.salon.tel;
+    if(tel) $('pied').innerHTML = 'Une question ? Appelez-nous au <a href="tel:' + esc(tel.replace(/\D/g, '')) + '">' + esc(tel) + '</a>.';
+    if(!c.ouvert || !c.personnes || !c.personnes.length){
+      $('contenu').innerHTML = '<section class="carte fin"><h2>Bientôt en ligne</h2><p class="message">La prise de rendez-vous en ligne n’est pas encore ouverte.' +
+        (tel ? ' Appelez-nous au <a href="tel:' + esc(tel.replace(/\D/g, '')) + '">' + esc(tel) + '</a>.' : '') + '</p></section>';
+      return;
+    }
+    // Une seule personne réservable pour l'instant (Antoine) ; s'il y en a plusieurs plus tard,
+    // la première est choisie et son nom s'affiche.
+    etat.personne = c.personnes[0];
+    $('avec').textContent = 'avec ' + etat.personne.nom + (etat.personne.services.every(s => /barbier/i.test(s.categorie)) ? ', barbier' : '');
+    afficher();
+  }catch(e){
+    $('contenu').innerHTML = '<section class="carte fin"><h2>Oups</h2><p class="message">' + esc(e.message) + '</p></section>';
+  }
+})();
+</script>
+</body>
+</html>
