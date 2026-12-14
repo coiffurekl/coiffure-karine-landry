@@ -108,6 +108,9 @@
   .enl-infos{ flex:1; min-width:220px; font-family:'Josefin Sans'; font-size:14.5px; line-height:1.5; }
   .enl-infos b{ display:block; font-size:16.5px; }
   .enl-infos .enl-quand{ color:var(--teal-dk); font-weight:600; }
+  /* « Nouveau client » : le numéro n'était pas dans le logiciel, la fiche vient d'être créée par la demande. */
+  .enl-nouveau{ display:inline-block; vertical-align:middle; margin-left:6px; padding:2px 9px; border-radius:999px; background:#E8F1EF;
+    color:#1B4C51; border:1px solid #9FC3BC; font-family:'Josefin Sans'; font-size:11.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; }
   .enl-infos .enl-note{ color:var(--ink-soft); font-style:italic; }
   .enl-actions{ display:flex; gap:8px; flex-wrap:wrap; }
   .enl-btn{ height:42px; padding:0 18px; border-radius:10px; border:0; font-family:'Josefin Sans'; font-size:14.5px; font-weight:600; cursor:pointer; }
@@ -8133,13 +8136,14 @@ function enlQuand(iso){
 async function loadEnLigne(){
   const zone = document.getElementById('enlDemandes');
   const { data, error } = await sbClient.from('appointments')
-    .select('id, start_at, duration_minutes, employee_name, services_label, note, created_at, clients(first_name, last_name, phone)')
+    .select('id, start_at, duration_minutes, employee_name, services_label, note, created_at, en_ligne_nouveau_client, clients(first_name, last_name, phone)')
     .eq('en_ligne_statut', 'en_attente').order('start_at');
   if(error){ console.error(error); zone.innerHTML = '<div class="enl-vide">Les demandes n’ont pas pu être chargées.</div>'; return; }
   const liste = data || [];
   zone.innerHTML = liste.length ? liste.map(a =>
     '<div class="enl-demande" id="enlDem-' + a.id + '"><div class="enl-infos">' +
-      '<b>' + escapeHtml(((a.clients && a.clients.first_name) || '') + ' ' + ((a.clients && a.clients.last_name) || '')) + '</b>' +
+      '<b>' + escapeHtml(((a.clients && a.clients.first_name) || '') + ' ' + ((a.clients && a.clients.last_name) || '')) +
+        (a.en_ligne_nouveau_client ? ' <span class="enl-nouveau" title="Ce numéro n’était pas dans le logiciel : la fiche a été créée par la demande. Elle sera effacée si la demande est refusée.">Nouveau client</span>' : '') + '</b>' +
       '<span class="enl-quand">' + escapeHtml(enlQuand(a.start_at)) + '</span><br>' +
       escapeHtml((a.services_label || '') + ' avec ' + a.employee_name + ' · ' + a.duration_minutes + ' min') +
       (a.clients && a.clients.phone ? ' · ' + escapeHtml(a.clients.phone) : '') +
@@ -8248,7 +8252,8 @@ function majBandeauEnLigne(a){
   const b = document.getElementById('qaEnLigne');
   if(!b) return;
   if(!a || a.en_ligne_statut !== 'en_attente'){ b.style.display = 'none'; b.innerHTML = ''; return; }
-  b.innerHTML = '<span class="qe-titre">Demande faite en ligne — à approuver</span>' + enlBoutonsHtml(a.id) +
+  b.innerHTML = '<span class="qe-titre">Demande faite en ligne — à approuver' +
+      (a.en_ligne_nouveau_client ? ' <span class="enl-nouveau">Nouveau client</span>' : '') + '</span>' + enlBoutonsHtml(a.id) +
     '<div class="enl-etat" id="qaEnLigneEtat"></div>';
   b.style.display = 'block';
 }
