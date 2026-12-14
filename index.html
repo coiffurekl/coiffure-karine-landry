@@ -132,6 +132,16 @@
   .enl-interrupteur input:checked + span{ background:#2E7D5B; }
   .enl-interrupteur input:checked + span::after{ transform:translateX(22px); }
   .enl-interrupteur input:focus-visible + span{ outline:2px solid var(--teal); outline-offset:2px; }
+  /* Envoyer le lien de réservation à un client (texto ou courriel). */
+  .enl-envoi{ padding:14px 18px; }
+  .enl-lien-form{ display:flex; flex-direction:column; gap:8px; max-width:460px; }
+  .enl-lien-form .enl-titre{ font-size:18px; margin-bottom:2px; }
+  .enl-lien-form label{ font-family:'Josefin Sans'; font-size:12.5px; font-weight:600; letter-spacing:.04em; text-transform:uppercase; color:var(--ink); margin-top:4px; }
+  .enl-lien-form label .facultatif{ font-weight:400; text-transform:none; letter-spacing:0; color:var(--ink-soft); }
+  .enl-lien-form input{ height:46px; padding:0 13px; border:1px solid var(--line); border-radius:10px; font-family:'Josefin Sans'; font-size:16px; color:var(--ink); background:#fff; }
+  .enl-lien-form .enl-actions{ margin-top:6px; }
+  .enl-lien-mode{ font-family:'Josefin Sans'; font-size:13px; color:var(--teal-dk); min-height:0; }
+  .enl-lien-mode:empty{ display:none; }
   .enl-services{ display:flex; flex-wrap:wrap; gap:6px 14px; padding:4px 0 2px 2px; width:100%; }
   .enl-services label{ display:flex; align-items:center; gap:6px; font-size:14px; text-transform:none; letter-spacing:0; font-weight:400; margin:0; }
   .appt2.appt2-en-ligne-attente{ outline:2px dashed #C0532F; outline-offset:-2px; opacity:.92; }
@@ -2124,6 +2134,22 @@
   <div class="app-shell wide">
     <div class="page-head"><h1><span class="clickable" onclick="go('screen-cover')" title="Retour">&larr;</span> Rendez-vous en ligne</h1></div>
     <p class="crep-hint">Les clients réservent eux-mêmes sur la page en ligne. Chaque demande attend ici : elle n’est confirmée au client (par texto) qu’une fois acceptée. Toute personne connectée peut accepter ou refuser.</p>
+    <div class="enl-bloc enl-envoi">
+      <button type="button" id="enlLienBtn" class="enl-btn oui" onclick="ouvrirEnvoiLien()">Envoyer le lien à un client</button>
+      <form id="enlLienForm" class="enl-lien-form" style="display:none;" onsubmit="event.preventDefault(); envoyerLienReservation();">
+        <h2 class="enl-titre">Envoyer le lien de réservation</h2>
+        <label for="enlLienDest">Cellulaire ou courriel du client</label>
+        <input id="enlLienDest" type="text" inputmode="email" autocomplete="off" placeholder="418 555-1234 ou nom@exemple.com" oninput="majModeLien()">
+        <div id="enlLienMode" class="enl-lien-mode"></div>
+        <label for="enlLienPrenom">Prénom <span class="facultatif">(facultatif, pour « Bonjour Julie »)</span></label>
+        <input id="enlLienPrenom" type="text" autocomplete="off" maxlength="30">
+        <div class="enl-actions">
+          <button type="submit" id="enlLienEnvoyer" class="enl-btn oui">Envoyer</button>
+          <button type="button" class="enl-btn non" style="color:var(--ink);border-color:var(--line)" onclick="fermerEnvoiLien()">Annuler</button>
+        </div>
+        <div id="enlLienEtat" class="enl-etat" role="status"></div>
+      </form>
+    </div>
     <div class="enl-bloc">
       <h2 class="enl-titre">Demandes à approuver <span id="enlCompteTitre" class="enl-pastille"></span></h2>
       <div id="enlDemandes"><div class="list-msg">Chargement…</div></div>
@@ -3527,7 +3553,7 @@ function performGo(id){
   if(id === 'screen-performances') loadPerformances();
   if(id === 'screen-caisse') enterCaisseScreen();
   if(id === 'screen-achats') loadAchats();
-  if(id === 'screen-rdv') loadEnLigne();
+  if(id === 'screen-rdv'){ fermerEnvoiLien(); loadEnLigne(); }
   if(id === 'screen-comptable-enligne') chargerEnLigneReglages();
   if(id === 'screen-cover'){ majCompteAchats(); majCompteEnLigne(); }
 }
@@ -8113,6 +8139,62 @@ async function loadEnLigne(){
     : '<div class="enl-vide">Aucune demande en attente.</div>';
   majCompteEnLigne();
   chargerEnLigneRecentes();
+}
+
+/* Envoyer le lien de la page de réservation à un client : on écrit son cellulaire OU son courriel,
+   le logiciel reconnaît lequel et envoie par texto ou par courriel (fonction envoyer-lien-reservation).
+   Demandé par Martin le 14 déc. 2026. Toute personne connectée peut le faire. */
+function ouvrirEnvoiLien(){
+  document.getElementById('enlLienBtn').style.display = 'none';
+  document.getElementById('enlLienForm').style.display = 'flex';
+  document.getElementById('enlLienEtat').textContent = '';
+  majModeLien();
+  document.getElementById('enlLienDest').focus();
+}
+function fermerEnvoiLien(){
+  document.getElementById('enlLienForm').style.display = 'none';
+  document.getElementById('enlLienBtn').style.display = '';
+  document.getElementById('enlLienDest').value = '';
+  document.getElementById('enlLienPrenom').value = '';
+}
+function modeLien(v){
+  v = (v || '').trim();
+  if(!v) return null;
+  if(v.indexOf('@') !== -1) return /^[^@\s,;]+@[^@\s,;]+\.[^@\s,;]+$/.test(v) ? 'courriel' : 'courriel-incomplet';
+  const n = v.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+  return n.length === 10 ? 'texto' : 'texto-incomplet';
+}
+function majModeLien(){
+  const m = modeLien(document.getElementById('enlLienDest').value);
+  document.getElementById('enlLienMode').textContent =
+    m === 'texto' ? '✓ Le lien partira par texto.' : m === 'courriel' ? '✓ Le lien partira par courriel.' : '';
+}
+async function envoyerLienReservation(){
+  const dest = document.getElementById('enlLienDest').value.trim();
+  const prenom = document.getElementById('enlLienPrenom').value.trim();
+  const etat = document.getElementById('enlLienEtat');
+  const bouton = document.getElementById('enlLienEnvoyer');
+  etat.classList.remove('erreur');
+  const m = modeLien(dest);
+  if(m !== 'texto' && m !== 'courriel'){
+    etat.classList.add('erreur');
+    etat.textContent = 'Écris un numéro de cellulaire à 10 chiffres ou une adresse courriel complète.';
+    document.getElementById('enlLienDest').focus();
+    return;
+  }
+  bouton.disabled = true; bouton.textContent = 'Envoi…';
+  const { data, error } = await sbClient.functions.invoke('envoyer-lien-reservation', { body:{ destination:dest, prenom } });
+  bouton.disabled = false; bouton.textContent = 'Envoyer';
+  let erreur = data && data.error;
+  if(!erreur && error){
+    erreur = error.message;
+    if(error.context && typeof error.context.json === 'function'){ try{ erreur = (await error.context.json()).error || erreur; }catch(_){} }
+  }
+  if(erreur){ etat.classList.add('erreur'); etat.textContent = 'Pas envoyé : ' + erreur; return; }
+  etat.textContent = '✓ Lien envoyé par ' + data.mode + ' à ' + data.destination + '.';
+  document.getElementById('enlLienDest').value = '';
+  document.getElementById('enlLienPrenom').value = '';
+  majModeLien();
 }
 
 function enlBoutonsHtml(id){
