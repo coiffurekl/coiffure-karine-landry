@@ -500,6 +500,13 @@
   .clients-detail{ flex:1; display:flex; }
   .clients-empty{ flex:1; display:flex; align-items:center; justify-content:center; color:var(--sage); font-family:'Playfair Display'; font-style:italic; font-size:30px; text-align:center; }
   .client-detail-card{ padding:34px 40px; width:100%; }
+  .client-detail-card .detail-row b{ overflow-wrap:anywhere; min-width:0; }   /* un long courriel revient à la ligne au lieu de déborder */
+  /* Bouton de retour en haut de la fiche : visible seulement quand la fiche est seule à l'écran
+     (écran empilé), voir .clients-wrap.fiche-seule plus bas. */
+  .fiche-retour{ display:none; align-items:center; gap:6px; margin:0 0 16px; padding:9px 15px 9px 12px; border:1px solid var(--line);
+    border-radius:999px; background:var(--paper2); color:var(--teal-dk); font-family:'Josefin Sans'; font-size:14px; font-weight:600;
+    letter-spacing:.02em; cursor:pointer; }
+  .fiche-retour:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
   .client-detail-card h2{ font-family:'Playfair Display'; font-style:italic; font-weight:600; font-size:30px; color:var(--teal-dk); margin:0 0 22px; display:flex; align-items:center; gap:12px; }
   .client-flag-badge{ display:inline-flex; align-items:center; gap:6px; padding:5px 12px; border-radius:20px; font-family:'Josefin Sans'; font-size:11.5px; font-weight:600; letter-spacing:.03em; text-transform:uppercase; vertical-align:middle; }
   .client-flag-badge svg{ flex-shrink:0; }
@@ -1533,6 +1540,11 @@
     .facture-side{ width:auto; }
     .clients-wrap{ flex-direction:column; }
     .clients-list{ width:auto; border-right:none; border-bottom:1px solid var(--line); }
+    /* Écran empilé (téléphone, tablette en portrait) : une fiche ouverte prend tout l'écran, sans la
+       liste au-dessus. Avant, la fiche arrivait sous les milliers de noms et il fallait tout faire
+       défiler (signalé par Martin le 14 déc. 2026, en ouvrant une fiche depuis un rendez-vous). */
+    .clients-wrap.fiche-seule .clients-list{ display:none; }
+    .clients-wrap.fiche-seule .fiche-retour{ display:inline-flex; }
     .config-grid{ grid-template-columns:1fr; }
   }
 
@@ -5555,6 +5567,9 @@ async function loadClients(){
     clientsAutoSelectId = null;
     selectClient(id);
   } else {
+    // Arrivée par le menu : on part de la liste (une fiche restée ouverte ne la cache plus).
+    const enveloppe = document.querySelector('#screen-clients .clients-wrap');
+    if(enveloppe) enveloppe.classList.remove('fiche-seule');
     renderClientList(document.getElementById('clientSearch').value);
   }
 }
@@ -5686,8 +5701,15 @@ function selectClient(id){
   const c = allClients.find(x => x.id === id);
   if(!c) return;
   const detail = document.getElementById('clientsDetail');
+  // Sur un écran empilé, la fiche s'affiche seule (la liste se cache) ; sans effet sur ordinateur.
+  const enveloppe = document.querySelector('#screen-clients .clients-wrap');
+  const dejaSeule = enveloppe && enveloppe.classList.contains('fiche-seule');
+  if(enveloppe) enveloppe.classList.add('fiche-seule');
+  // Venu d'un rendez-vous, le titre de la page offre déjà « ← Retour à l'horaire » : pas de deuxième bouton.
+  const retour = clientsReturnToHoraire ? ''
+    : '<button type="button" class="fiche-retour" onclick="montrerListeClients()">&larr; Tous les clients</button>';
   detail.innerHTML =
-    '<div class="client-detail-card">' +
+    '<div class="client-detail-card">' + retour +
       '<h2>'+escapeHtml(c.first_name)+' '+escapeHtml(c.last_name)+buildClientFlagBadgeHTML(c.flag)+'</h2>' +
       '<div class="detail-row"><span>Téléphone</span><b>'+escapeHtml(c.phone||'—')+'</b></div>' +
       (String(c.phone||'').trim() ? '' : '<div class="avis-tel">'+avisTelHTML(c.id, 'avisTelFiche-')+'</div>') +
@@ -5711,6 +5733,16 @@ function selectClient(id){
       '</div>' +
     '</div>';
   if(ficheOnglet === 'rdv') loadAppointments(id); else loadFacturesClient(id);
+  // On vient d'ouvrir la fiche sur un écran empilé : on remonte en haut pour la voir tout de suite.
+  if(!dejaSeule && window.matchMedia('(max-width:1100px)').matches) window.scrollTo(0, 0);
+}
+
+// « ← Tous les clients » : on revient à la liste, à l'endroit de la recherche.
+function montrerListeClients(){
+  const enveloppe = document.querySelector('#screen-clients .clients-wrap');
+  if(enveloppe) enveloppe.classList.remove('fiche-seule');
+  renderClientList(document.getElementById('clientSearch').value);
+  window.scrollTo(0, 0);
 }
 
 /* ---- Fiche client : onglet « Historique des factures » ----
