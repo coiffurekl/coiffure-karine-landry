@@ -10305,7 +10305,7 @@ const RAP_GROUPES = [
 const RAPPORTS = [
   { cle:'nouveaux',        groupe:'clientele', titre:'Nouveaux clients',            desc:'Les fiches créées pendant la période. Les clients transférés d’AssistTheo étaient déjà connus du salon : ils ne comptent pas. Chaque nouveau client revient à la personne de son premier rendez-vous.' },
   { cle:'reviennent',      groupe:'clientele', titre:'Clients qui reviennent',      desc:'Parmi les nouveaux clients de la période, ceux qui sont revenus une 2e fois (jusqu’à aujourd’hui) et ceux qui ont déjà un autre rendez-vous.' },
-  { cle:'reprise',         groupe:'clientele', titre:'Reprise de rendez-vous',      desc:'La part des visites où le client est reparti avec son prochain rendez-vous déjà au livre (pris au plus tard le jour de la visite). Le classement montre qui en fait prendre le plus. Compte seulement les factures faites dans le logiciel, donc à partir du lancement.' },
+  { cle:'reprise',         groupe:'clientele', titre:'Reprise RDV',                 desc:'La part des visites où le client est reparti avec son prochain rendez-vous déjà au livre (pris au plus tard le jour de la visite). Le classement montre qui en fait prendre le plus. Compte seulement les factures faites dans le logiciel, donc à partir du lancement.' },
   { cle:'meilleurs',       groupe:'clientele', titre:'Meilleurs clients',           desc:'Les clients qui ont dépensé le plus pendant la période.' },
   { cle:'relancer',        groupe:'clientele', titre:'Clients à relancer',          desc:'Les clients venus pendant la période qui ne sont pas revenus depuis et n’ont aucun rendez-vous à venir. Choisis par exemple « il y a 3 mois » pour trouver qui rappeler.', sansComparaison:true },
   { cle:'nouveauxReguliers', groupe:'clientele', titre:'Nouveaux et habitués',      desc:'La part des ventes qui vient des nouveaux clients de la période et celle qui vient des habitués.' },
@@ -11088,7 +11088,7 @@ RAP_CALCULS.reprise = async p => {
     .sort((a, b) => (b.taux || 0) - (a.taux || 0) || b.visites - a.visites)
     .map((x, i) => [String(i + 1), escapeHtml(x.personne), String(x.visites), String(x.reprises), rapFmt(x.taux, 'pct'), rapBarre(x.taux)]);
   return {
-    cartes: [rapCarte('Taux de reprise', rapTaux(R, V), 'pct', R + ' visites sur ' + V), rapCarte('Visites comptées', V, 'nombre')],
+    cartes: [rapCarte('Reprise RDV', rapTaux(R, V), 'pct', R + ' visites sur ' + V), rapCarte('Visites comptées', V, 'nombre')],
     html: rapTableau('Classement', '40px 1fr 80px 150px 80px 1fr', ['#', 'Personne', 'Visites', 'Avec prochain rendez-vous', 'Taux', ''], lignes,
       { droite:[2,3,4], tel:[2,5], vide:'Aucune visite à compter pendant cette période' + rapVideSelection() +
         '. Le calcul commence avec les factures faites dans le logiciel, donc au lancement : les ventes transférées d’AssistTheo ne disent pas si le client avait déjà réservé.' })
