@@ -1381,6 +1381,44 @@
   .comptable-hub-btn-scan{ background:#7A4E8C; }
   .comptable-hub-btn-equipe{ background:#5A6B8C; }
   .comptable-hub-btn-theme{ background:#8C5A7A; }
+  .comptable-hub-btn-fusion{ background:#4E6A7E; }
+
+  /* ---- Fusionner des clients (15 déc. 2026) ---- */
+  .fus-intro{ margin:0 0 18px; color:var(--ink-soft); font-size:13.5px; line-height:1.55; max-width:70ch; }
+  .fus-paire{ display:grid; grid-template-columns:1fr auto 1fr; gap:14px; align-items:stretch; }
+  .fus-cote{ border:1px solid var(--line); border-radius:14px; padding:16px 18px; background:#fff; display:flex; flex-direction:column; gap:10px; min-width:0; }
+  .fus-cote.garder{ border-color:var(--teal); box-shadow:inset 0 0 0 1px var(--teal); }
+  .fus-cote.retirer{ border-color:#E4B4A8; background:#FFFBFA; }
+  .fus-etiquette{ font-family:'Josefin Sans'; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+  .fus-cote.garder .fus-etiquette{ color:var(--teal-dk); }
+  .fus-cote.retirer .fus-etiquette{ color:#B23A3A; }
+  .fus-cote input[type=text]{ width:100%; padding:10px 12px; border:1px solid var(--line); border-radius:9px; font-family:'Poppins'; font-size:14px; }
+  .fus-resultats{ max-height:220px; overflow-y:auto; border:1px solid var(--line); border-radius:9px; }
+  .fus-resultats:empty{ display:none; }
+  .fus-res{ display:flex; justify-content:space-between; gap:10px; padding:9px 12px; border-bottom:1px solid var(--line); cursor:pointer; font-size:13.5px; }
+  .fus-res:last-child{ border-bottom:none; }
+  .fus-res:hover{ background:var(--paper2); }
+  .fus-res .qa-tel{ color:var(--ink-soft); font-size:12px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .fus-nom{ font-family:'Playfair Display'; font-style:italic; font-weight:600; font-size:19px; color:var(--ink); }
+  .fus-infos{ display:grid; grid-template-columns:auto 1fr; gap:4px 12px; font-size:13px; margin:0; }
+  .fus-infos dt{ color:var(--ink-soft); }
+  .fus-infos dd{ margin:0; color:var(--ink); font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
+  .fus-notes{ font-size:12.5px; color:var(--ink-soft); background:var(--paper2); border-radius:9px; padding:8px 10px; white-space:pre-wrap; max-height:90px; overflow-y:auto; }
+  .fus-changer{ align-self:flex-start; background:none; border:none; padding:0; color:var(--teal); text-decoration:underline; font-size:12.5px; cursor:pointer; }
+  .fus-milieu{ display:flex; align-items:center; }
+  .fus-inverser{ width:42px; height:42px; border-radius:50%; border:1px solid var(--line); background:#fff; color:var(--teal-dk); font-size:18px; cursor:pointer; }
+  .fus-inverser:hover{ background:var(--paper2); }
+  .fus-inverser:focus-visible, .fus-changer:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
+  .fus-action{ display:flex; justify-content:flex-end; align-items:center; gap:14px; margin-top:16px; flex-wrap:wrap; }
+  .fus-action p{ margin:0; font-size:13px; color:var(--ink-soft); }
+  #fusBtn:disabled{ opacity:.45; cursor:default; }
+  .fus-doublons-titre{ font-family:'Playfair Display'; font-style:italic; color:var(--teal-dk); font-size:21px; margin:28px 0 4px; }
+  .fus-groupe{ display:flex; align-items:center; gap:14px; padding:11px 4px; border-bottom:1px solid var(--line); flex-wrap:wrap; }
+  .fus-groupe-nom{ font-weight:600; min-width:170px; }
+  .fus-groupe-fiches{ flex:1; display:flex; flex-wrap:wrap; gap:6px; min-width:0; }
+  .fus-puce{ background:var(--paper2); border-radius:8px; padding:4px 9px; font-size:12px; color:var(--ink-soft); font-variant-numeric:tabular-nums; }
+  .fus-groupe .btn-outline{ padding:8px 16px; font-size:13px; }
+  @media (max-width:760px){ .fus-paire{ grid-template-columns:1fr; } .fus-milieu{ justify-content:center; } .fus-inverser{ transform:rotate(90deg); } }
   .comptable-hub-btn-horaires{ background:#4E7C8C; }
   .comptable-hub-btn-services{ background:#6E7C5A; }
   .comptable-hub-btn-produits{ background:#8C7A4E; }
@@ -3290,6 +3328,7 @@
         <button type="button" class="comptable-hub-btn comptable-hub-btn-taxes" onclick="go('screen-comptable-taxes')">Rapport de taxes</button>
         <button type="button" class="comptable-hub-btn comptable-hub-btn-equipe" onclick="go('screen-comptable-equipe')">Équipe</button>
         <button type="button" class="comptable-hub-btn comptable-hub-btn-theme" onclick="go('screen-comptable-theme')">Thème saisonnier</button>
+        <button type="button" class="comptable-hub-btn comptable-hub-btn-fusion" onclick="go('screen-comptable-fusion')">Fusionner des clients</button>
         <div class="comptable-hub-separateur">Réglages</div>
         <button type="button" class="comptable-hub-btn comptable-hub-btn-horaires" onclick="go('screen-schedule-employees')">Horaires de l'équipe</button>
         <button type="button" class="comptable-hub-btn comptable-hub-btn-services" onclick="go('screen-services-edit')">Services et prix</button>
@@ -3314,6 +3353,32 @@
     <div class="card">
       <p style="margin:0 0 4px; color:var(--ink-soft); font-size:13.5px;">Active un petit habillage festif sur tout le site (guirlande lumineuse sous le menu, photo de Madame Patron, etc.).</p>
       <div class="theme-picker" id="themePicker"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= ZONE GESTIONNAIRE : Fusionner des clients ======================= -->
+<div class="screen" id="screen-comptable-fusion">
+  <div class="app-nav">
+    <div class="nav-left"><img class="clickable" onclick="go('screen-cover')" data-imgref="g1"><div class="nav-links"><span class="clickable" onclick="go('screen-horaire')">Horaire</span><span class="clickable" onclick="go('screen-facture')">Facturation</span><span class="clickable" onclick="goToClientsTab()">Clients</span><span class="clickable" onclick="go('screen-prix')">Prix</span></div></div>
+    <div class="nav-links"><span class="clickable" onclick="go('screen-comptable')">Gestionnaire</span><span class="clickable" onclick="go('screen-performances')">Mes performances</span></div>
+  </div>
+  <div class="app-shell">
+    <div class="page-head"><h1><span class="clickable" onclick="go('screen-comptable')" title="Retour">&larr;</span> Fusionner des clients</h1></div>
+    <div class="card" style="padding:22px 24px;">
+      <p class="fus-intro">Deux dossiers pour la même personne ? Choisis le dossier à garder et celui en double. Les rendez-vous et les factures du dossier en double passent dans celui qu'on garde. Le téléphone, le courriel et les notes qui manquent sont complétés, puis le dossier en double est retiré.</p>
+      <div class="fus-paire">
+        <div class="fus-cote garder" id="fusGarder"></div>
+        <div class="fus-milieu"><button type="button" class="fus-inverser" onclick="inverserFusion()" title="Inverser les deux dossiers" aria-label="Inverser les deux dossiers">&#8644;</button></div>
+        <div class="fus-cote retirer" id="fusRetirer"></div>
+      </div>
+      <div class="fus-action">
+        <p id="fusResume"></p>
+        <button type="button" class="btn-solid" id="fusBtn" onclick="lancerFusion()" disabled>Fusionner</button>
+      </div>
+      <h2 class="fus-doublons-titre">Doublons possibles</h2>
+      <p class="fus-intro" style="margin-bottom:8px;">Dossiers qui portent exactement le même nom. Ce n'est pas toujours la même personne (un parent et son enfant, par exemple) : compare le téléphone et l'historique avant de fusionner.</p>
+      <div id="fusDoublons"><div class="list-msg">Chargement…</div></div>
     </div>
   </div>
 </div>
@@ -3712,6 +3777,7 @@ function performGo(id){
   if(id === 'screen-comptable-rapports'){ rapCache.clear(); loadRapports(); }
   if(id === 'screen-comptable-scan') loadScan();
   if(id === 'screen-comptable-taxes') loadComptableTaxes();
+  if(id === 'screen-comptable-fusion') loadFusionClients();
   if(id === 'screen-performances') loadPerformances();
   if(id === 'screen-caisse') enterCaisseScreen();
   if(id === 'screen-achats') loadAchats();
@@ -7848,6 +7914,152 @@ async function confirmFacturePaiement(){
   updateFactClientLabel();
   renderFactEmployeeButtons();
   await renderFactItems();
+}
+
+/* ---------- Zone Gestionnaire : fusionner deux dossiers clients (15 déc. 2026) ----------
+   La fusion se fait en une seule fois dans la base (fonction fusionner_clients, réservée à la
+   gestion) : rendez-vous et factures déplacés, infos manquantes complétées, dossier en double
+   retiré. Une copie du dossier retiré est gardée dans clients_fusionnes, au cas où. */
+const fusionChoix = { garder:null, retirer:null };
+const fusionTimers = {};
+
+function loadFusionClients(){
+  fusionChoix.garder = null; fusionChoix.retirer = null;
+  renderFusionCote('garder'); renderFusionCote('retirer'); majBoutonFusion();
+  chargerDoublonsFusion();
+}
+
+function fusionDate(iso){
+  return iso ? new Date(iso).toLocaleDateString('fr-CA', { day:'numeric', month:'long', year:'numeric' }) : '—';
+}
+
+function renderFusionCote(cote){
+  const box = document.getElementById(cote === 'garder' ? 'fusGarder' : 'fusRetirer');
+  const etiquette = '<div class="fus-etiquette">' + (cote === 'garder' ? 'Dossier à garder' : 'Dossier en double — sera retiré') + '</div>';
+  const c = fusionChoix[cote];
+  if(!c){
+    box.innerHTML = etiquette +
+      '<input type="text" id="fusCherche-'+cote+'" placeholder="Chercher un client (nom ou téléphone)…" autocomplete="off" oninput="chercherFusion(\''+cote+'\')">' +
+      '<div class="fus-resultats" id="fusRes-'+cote+'"></div>';
+    return;
+  }
+  const nom = ((c.first_name||'') + ' ' + (c.last_name||'')).trim() || '(sans nom)';
+  box.innerHTML = etiquette +
+    '<div class="fus-nom">' + escapeHtml(nom) + (c.flag === 'red' || c.flag === 'yellow' ? ' ' + qaResultFlagIconHTML(c.flag) : '') + '</div>' +
+    '<dl class="fus-infos">' +
+      '<dt>Téléphone</dt><dd>' + escapeHtml(c.phone || '—') + '</dd>' +
+      '<dt>Courriel</dt><dd>' + escapeHtml(c.email || '—') + '</dd>' +
+      '<dt>Créé le</dt><dd>' + fusionDate(c.created_at) + '</dd>' +
+      '<dt>Factures</dt><dd>' + c.nb_factures + (c.derniere_visite ? ' · dernière le ' + fusionDate(c.derniere_visite) : '') + '</dd>' +
+      '<dt>Rendez-vous</dt><dd>' + c.nb_rdv + (c.prochain_rdv ? ' · prochain le ' + fusionDate(c.prochain_rdv) : '') + '</dd>' +
+    '</dl>' +
+    (c.notes && c.notes.trim() ? '<div class="fus-notes">' + escapeHtml(c.notes.trim()) + '</div>' : '') +
+    '<button type="button" class="fus-changer" onclick="changerFusion(\''+cote+'\')">Choisir un autre dossier</button>';
+}
+
+function chercherFusion(cote){
+  const q = document.getElementById('fusCherche-'+cote).value.trim();
+  clearTimeout(fusionTimers[cote]);
+  const res = document.getElementById('fusRes-'+cote);
+  if(!q){ res.innerHTML = ''; return; }
+  fusionTimers[cote] = setTimeout(async () => {
+    const { data, error } = await sbClient.rpc('chercher_clients', { q, lim: 40 });
+    if(error){ console.error(error); return; }
+    const champ = document.getElementById('fusCherche-'+cote);
+    if(!champ || champ.value.trim() !== q) return;
+    const autre = fusionChoix[cote === 'garder' ? 'retirer' : 'garder'];
+    const liste = (data || []).filter(c => !autre || c.id !== autre.id);
+    res.innerHTML = liste.length ? liste.map(c =>
+      '<div class="fus-res" data-id="'+c.id+'" onclick="choisirFusion(\''+cote+'\', this.dataset.id)"><span>' +
+      escapeHtml(((c.first_name||'') + ' ' + (c.last_name||'')).trim()) + '</span>' +
+      (c.phone ? '<span class="qa-tel">'+escapeHtml(c.phone)+'</span>' : '') + '</div>').join('')
+      : '<div class="fus-res" style="cursor:default;">Aucun client trouvé.</div>';
+  }, 200);
+}
+
+async function resumeClients(ids){
+  const { data, error } = await sbClient.rpc('resume_clients', { ids });
+  if(error){ alert('Erreur : ' + error.message); return []; }
+  return data || [];
+}
+
+async function choisirFusion(cote, id){
+  const [c] = await resumeClients([id]);
+  if(!c) return;
+  fusionChoix[cote] = c;
+  renderFusionCote(cote); majBoutonFusion();
+}
+
+function changerFusion(cote){
+  fusionChoix[cote] = null;
+  renderFusionCote(cote); majBoutonFusion();
+  const champ = document.getElementById('fusCherche-'+cote);
+  if(champ) champ.focus();
+}
+
+function inverserFusion(){
+  const g = fusionChoix.garder; fusionChoix.garder = fusionChoix.retirer; fusionChoix.retirer = g;
+  renderFusionCote('garder'); renderFusionCote('retirer'); majBoutonFusion();
+}
+
+function majBoutonFusion(){
+  const g = fusionChoix.garder, r = fusionChoix.retirer;
+  const pret = !!(g && r && g.id !== r.id);
+  document.getElementById('fusBtn').disabled = !pret;
+  const nomR = r ? ((r.first_name||'') + ' ' + (r.last_name||'')).trim() : '';
+  document.getElementById('fusResume').textContent = pret
+    ? r.nb_rdv + ' rendez-vous et ' + r.nb_factures + ' facture' + (r.nb_factures > 1 ? 's' : '') + ' de « ' + nomR + ' » passeront dans le dossier gardé.'
+    : 'Choisis les deux dossiers.';
+}
+
+async function lancerFusion(){
+  const g = fusionChoix.garder, r = fusionChoix.retirer;
+  if(!g || !r || g.id === r.id) return;
+  const nomG = ((g.first_name||'') + ' ' + (g.last_name||'')).trim();
+  const nomR = ((r.first_name||'') + ' ' + (r.last_name||'')).trim();
+  if(!confirm('Fusionner les deux dossiers ?\n\n' +
+      'On garde : ' + nomG + (g.phone ? ' (' + g.phone + ')' : '') + '\n' +
+      'On retire : ' + nomR + (r.phone ? ' (' + r.phone + ')' : '') + '\n\n' +
+      'Ses ' + r.nb_rdv + ' rendez-vous et ' + r.nb_factures + ' facture(s) passeront dans le dossier gardé.')) return;
+  const btn = document.getElementById('fusBtn');
+  btn.disabled = true;
+  const { data, error } = await sbClient.rpc('fusionner_clients', { garder: g.id, retirer: r.id });
+  if(error){ alert('Erreur : ' + error.message); majBoutonFusion(); return; }
+  fusionChoix.retirer = null;
+  const [frais] = await resumeClients([g.id]);
+  fusionChoix.garder = frais || null;
+  renderFusionCote('garder'); renderFusionCote('retirer'); majBoutonFusion();
+  document.getElementById('fusResume').textContent = 'Fusion faite : ' + (data && data.rdv || 0) + ' rendez-vous et ' + (data && data.factures || 0) + ' facture(s) déplacés dans le dossier de ' + nomG + '.';
+  chargerDoublonsFusion();
+}
+
+let fusionDoublonsGroupes = [];
+async function chargerDoublonsFusion(){
+  const box = document.getElementById('fusDoublons');
+  const { data, error } = await sbClient.rpc('doublons_clients');
+  if(error){ box.innerHTML = '<div class="list-msg">Erreur : ' + escapeHtml(error.message) + '</div>'; return; }
+  const groupes = data || [];
+  if(!groupes.length){ box.innerHTML = '<div class="list-msg">Aucun dossier en double par le nom.</div>'; return; }
+  const tous = await resumeClients(groupes.flatMap(g => g.ids));
+  const parId = {}; tous.forEach(c => { parId[c.id] = c; });
+  fusionDoublonsGroupes = groupes.map(g => g.ids.map(id => parId[id]).filter(Boolean)).filter(l => l.length > 1);
+  box.innerHTML = '<p class="fus-intro" style="margin:0 0 6px;"><b>' + fusionDoublonsGroupes.length + '</b> noms en double.</p>' +
+    fusionDoublonsGroupes.map((fiches, i) => {
+      const nom = ((fiches[0].first_name||'') + ' ' + (fiches[0].last_name||'')).trim();
+      return '<div class="fus-groupe"><span class="fus-groupe-nom">' + escapeHtml(nom) + '</span><span class="fus-groupe-fiches">' +
+        fiches.map(c => '<span class="fus-puce">' + escapeHtml(c.phone || 'sans téléphone') + ' · ' + c.nb_factures + ' fact. · ' + c.nb_rdv + ' rdv</span>').join('') +
+        '</span><button type="button" class="btn-outline" onclick="comparerDoublon(' + i + ')">Comparer</button></div>';
+    }).join('');
+}
+
+// « Comparer » : le dossier le plus utilisé (factures puis rendez-vous) est proposé comme celui à garder.
+function comparerDoublon(i){
+  const fiches = (fusionDoublonsGroupes[i] || []).slice()
+    .sort((a, b) => (b.nb_factures - a.nb_factures) || (b.nb_rdv - a.nb_rdv) || (new Date(a.created_at) - new Date(b.created_at)));
+  if(fiches.length < 2) return;
+  fusionChoix.garder = fiches[0]; fusionChoix.retirer = fiches[1];
+  renderFusionCote('garder'); renderFusionCote('retirer'); majBoutonFusion();
+  document.getElementById('fusGarder').scrollIntoView({ block:'center', behavior:'smooth' });
 }
 
 /* ---------- Zone Comptable : rapports (Ventes, Vendeurs, Pourboires, Commissions) ---------- */
