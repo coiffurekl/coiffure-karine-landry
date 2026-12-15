@@ -961,6 +961,13 @@
   .qa-svc-row:hover{ background:var(--paper2); }
   .qa-svc-row .name{ color:var(--ink); }
   .qa-svc-row .meta{ color:var(--ink-soft); font-size:12.5px; white-space:nowrap; margin-left:10px; }
+  /* Facture, 15 déc. 2026 : un service à prix au choix (Coupe, Mise en plis…) montre ses prix
+     directement dans la liste — on touche le prix et la ligne arrive déjà avec ce prix. */
+  .qa-svc-row.fact-svc-choix{ flex-direction:column; align-items:stretch; gap:8px; cursor:default; }
+  .qa-svc-row.fact-svc-choix:hover{ background:transparent; }
+  .fact-svc-tete{ display:flex; justify-content:space-between; align-items:center; }
+  .fact-svc-choix .fli-choix-rangee{ margin-top:0; }
+  .fact-svc-choix .fli-choix{ padding:7px 14px; font-size:15px; }
   /* Produit déjà ajouté à la facture en cours : reste foncé pour qu'on le voie d'un coup d'œil. */
   .qa-svc-row.added{ background:var(--teal); }
   .qa-svc-row.added:hover{ background:var(--teal-dk); }
@@ -6972,6 +6979,17 @@ function showFactCategory(catId){
     const svcTiers = tiersPourPersonne(factTiers, svc.id, tierLevel, factActiveEmployeeName);
     svcTiers.forEach(t=>{
       const eff = tarifEffectif(factActiveEmployeeName, t);
+      const choix = choixDuTier(factActiveEmployeeName, t);
+      if(choix){
+        // Prix au choix : les pastilles tout de suite, sans étape de plus.
+        html += '<div class="qa-svc-row fact-svc-choix" data-tier-id="'+t.id+'">' +
+          '<div class="fact-svc-tete"><span class="name">'+escapeHtml(svc.name)+(tierLevel?'':(' — '+escapeHtml(t.tier_label)))+'</span>' +
+          '<span class="meta">'+formatDuration(eff.duration)+' · choisis le prix</span></div>' +
+          '<div class="fli-choix-rangee">' + choix.map(v =>
+            '<button type="button" class="fli-choix fact-svc-prix" data-tier-id="'+t.id+'" data-prix="'+v+'">'+formatMoney(v)+'</button>').join('') +
+          '</div></div>';
+        return;
+      }
       const meta = formatDuration(eff.duration) + ' · ' + libellePrixTier(factActiveEmployeeName, t);
       html += '<div class="qa-svc-row" data-tier-id="'+t.id+'"><span class="name">'+escapeHtml(svc.name)+(tierLevel?'':(' — '+escapeHtml(t.tier_label)))+'</span><span class="meta">'+meta+'</span></div>';
     });
@@ -6986,7 +7004,7 @@ function factBackToCategories(){
   document.getElementById('factCategoryList').style.display = 'flex';
 }
 
-async function addFactureItemFromTier(tierId){
+async function addFactureItemFromTier(tierId, prixChoisi){
   const t = factTiers.find(x=>x.id===tierId);
   if(!t) return;
   const svc = factSvcs.find(s=>s.id===t.service_id);
@@ -6998,7 +7016,7 @@ async function addFactureItemFromTier(tierId){
     description: svc ? svc.name : '',
     employeeName: factActiveEmployeeName || '',
     // Prix au choix ou prix variable : la ligne attend que la coiffeuse choisisse ou tape le prix.
-    unitPrice: choix ? null : prix,
+    unitPrice: choix ? (prixChoisi != null && !isNaN(prixChoisi) ? Math.round(prixChoisi * 100) / 100 : null) : prix,
     choix: choix,
     prixLibre: !choix && prix == null,
     quantity: 1,
@@ -11174,8 +11192,10 @@ document.addEventListener('DOMContentLoaded', async () => {
   });
   document.getElementById('factServiceList').addEventListener('click', e => {
     if(e.target.closest('.qa-svc-back')){ factBackToCategories(); return; }
+    const prixBtn = e.target.closest('.fact-svc-prix');
+    if(prixBtn){ addFactureItemFromTier(prixBtn.dataset.tierId, parseFloat(prixBtn.dataset.prix)); return; }
     const row = e.target.closest('.qa-svc-row');
-    if(row) addFactureItemFromTier(row.dataset.tierId);
+    if(row && !row.classList.contains('fact-svc-choix')) addFactureItemFromTier(row.dataset.tierId);
   });
   document.getElementById('factItemsList').addEventListener('click', e => {
     const removeBtn = e.target.closest('.fli-remove');
