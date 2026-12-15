@@ -226,7 +226,9 @@
      lui-même, un peu à gauche du centre exact, via son propre transform. */
   .date-center{ position:absolute; left:50%; top:50%; transform:translate(calc(-50% - 40px),-50%); }
   .date-nav{ display:flex; align-items:center; gap:16px; position:relative; }
-  .date-pill .day{ text-transform:capitalize; opacity:1; font-weight:700; font-size:26px; display:block; }
+  /* Toujours sur une ligne (15 déc. 2026) : si « 14 décembre – 20 décembre » manque de place,
+     ajusterTailleDateHoraire() rapetisse le texte plutôt que de le couper en deux. */
+  .date-pill .day{ text-transform:capitalize; opacity:1; font-weight:700; font-size:26px; display:block; white-space:nowrap; }
   /* Vue semaine d'une coiffeuse : « Dans 3 semaines » au-dessus des dates, comme dans AssistTheo
      (demandé par Martin le 14 déc. 2026). Vide en vue journée : la pastille reste comme avant. */
   .date-pill-centre{ display:flex; flex-direction:column; align-items:center; text-align:center; }
@@ -522,7 +524,11 @@
   .totals{ border-top:2px solid var(--line); padding:22px 30px; }
   .totals .row{ display:flex; justify-content:space-between; font-size:17px; padding:7px 0; color:var(--ink-soft); }
   .totals .row.total{ font-weight:700; font-size:25px; color:var(--ink); border-top:1px solid var(--line); padding-top:14px; margin-top:8px; font-family:'Playfair Display'; }
-  .facture-actions{ display:flex; justify-content:space-between; padding:0 30px 30px; }
+  .facture-actions{ display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding:0 30px 30px; }
+  /* « Annuler » (15 déc. 2026) : vide la facture en cours d'un coup, après confirmation. */
+  .btn-annuler-facture{ background:#B23A3A; border:none; color:#fff; padding:15px 28px; border-radius:11px; font-weight:600; font-size:16px; font-family:'Josefin Sans'; cursor:pointer; }
+  .btn-annuler-facture:hover{ background:#952E2E; }
+  .btn-annuler-facture:focus-visible{ outline:2px solid #B23A3A; outline-offset:3px; }
   .emp-btn.on{ box-shadow:inset 0 0 0 3px rgba(0,0,0,.28); }
   .fact-client-search{ position:absolute; left:30px; right:30px; top:calc(100% + 6px); background:#fff; border:1px solid var(--line); border-radius:11px; box-shadow:0 14px 34px rgba(0,0,0,.14); padding:12px; z-index:30; text-align:left; }
   .fact-client-search input{ width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:9px; font-family:'Poppins'; font-size:14.5px; }
@@ -2313,7 +2319,7 @@
           <div class="row"><span id="factQstLabel">TVQ :</span><span id="factQstAmount">0,00 $</span></div>
           <div class="row total"><span>Total :</span><span id="factTotal">0,00 $</span></div>
         </div>
-        <div class="facture-actions"><button class="btn-outline" onclick="openFactureApercu()">&#128203; Aperçu</button><button class="btn-solid" onclick="openFacturePaiement()">&#128176; Paiement...</button></div>
+        <div class="facture-actions"><button class="btn-outline" onclick="openFactureApercu()">&#128203; Aperçu</button><button type="button" class="btn-annuler-facture" onclick="annulerFacture()">&#10005; Annuler</button><button class="btn-solid" onclick="openFacturePaiement()">&#128176; Paiement...</button></div>
       </div>
     </div>
   </div>
@@ -7313,6 +7319,16 @@ async function buildFactureReceiptHTML(opts){
   return html;
 }
 
+// Bouton rouge « Annuler » : on repart d'une facture vide (client, coiffeuse, services, produits).
+// Rien n'a encore été enregistré tant que le paiement n'est pas confirmé, donc rien à effacer en base.
+async function annulerFacture(){
+  const remplie = factItems.length || factSelectedClientId || factSelectedClientName || factActiveEmployeeName;
+  if(remplie && !confirm('Annuler cette facture ?\n\nLe client, les services et les produits ajoutés seront retirés. Rien n’a été facturé.')) return;
+  factPrefill = null;
+  await loadFactureScreen();
+  window.scrollTo({ top:0, behavior:'smooth' });
+}
+
 async function openFactureApercu(){
   if(!factItems.length){ alert('Ajoute au moins un item à la facture avant de faire un aperçu.'); return; }
   document.getElementById('factApercuBody').innerHTML = await buildFactureReceiptHTML({ isPreview:true });
@@ -11111,6 +11127,7 @@ document.addEventListener('DOMContentLoaded', async () => {
    position:sticky) quand on descend dans la journée. D'abord réservé au cellulaire, étendu à
    la tablette et à l'ordinateur le 2026-09-16. */
 function fitHoraireGrid(){
+  ajusterTailleDateHoraire();
   const wrap = document.querySelector('#screen-horaire .ecols-wrap');
   if(!wrap) return;
   const axis = wrap.parentElement && wrap.parentElement.querySelector('.time-axis');
@@ -11875,6 +11892,42 @@ function updateHoraireDateLabel(){
   }
   const isToday = currentViewDate.toDateString() === new Date().toDateString();
   resetBtn.classList.toggle('is-today', isToday);
+  requestAnimationFrame(ajusterTailleDateHoraire);
+}
+
+// La date de la pastille verte reste sur une seule ligne : on part de la taille normale et on
+// rapetisse d'un pixel à la fois tant que la pastille déborde de l'en-tête ou touche « Horaire »,
+// le badge de Mme Patron ou « Prochaine dispo ». Rappelée au redimensionnement (fitHoraireGrid).
+function ajusterTailleDateHoraire(){
+  const day = document.getElementById('horaireDay');
+  const pill = day && day.closest('.date-pill');
+  const tete = day && day.closest('.page-head');
+  if(!pill || !tete) return;
+  day.style.fontSize = '';
+  pill.style.gap = ''; pill.style.paddingLeft = ''; pill.style.paddingRight = '';
+  if(!pill.offsetParent) return;   // écran Horaire caché : on mesurera à son affichage
+  const voisins = [...tete.querySelectorAll('h1, .patron-badge, .hor-head-right')].filter(v => v.offsetParent && !(day.closest('.date-nav') || pill).contains(v));
+  // On mesure la pastille AVEC le bouton ↺ (revenir à aujourd'hui) collé à sa gauche.
+  const bloc = day.closest('.date-nav') || pill;
+  const deborde = () => {
+    const r = bloc.getBoundingClientRect(), t = tete.getBoundingClientRect();
+    if(r.left < t.left - 1 || r.right > t.right + 1) return true;
+    return voisins.some(v => {
+      const b = v.getBoundingClientRect();
+      return b.width > 0 && r.left < b.right + 10 && r.right > b.left - 10 && r.top < b.bottom && r.bottom > b.top;
+    });
+  };
+  // D'abord on resserre l'espace autour des flèches et le rembourrage de la pastille, et seulement
+  // ensuite on rapetisse le texte (jusqu'à 15 px au plus petit).
+  const cs = getComputedStyle(pill);
+  let ecart = parseFloat(cs.columnGap) || 30, marge = parseFloat(cs.paddingLeft) || 44;
+  let taille = parseFloat(getComputedStyle(day).fontSize) || 26;
+  while(deborde()){
+    if(ecart > 10){ ecart -= 4; pill.style.gap = ecart + 'px'; }
+    else if(marge > 18){ marge -= 4; pill.style.paddingLeft = pill.style.paddingRight = marge + 'px'; }
+    else if(taille > 15){ taille -= 1; day.style.fontSize = taille + 'px'; }
+    else break;
+  }
 }
 
 function shiftHoraireDate(delta){
