@@ -525,13 +525,11 @@
   .appt2.appt2-db-secondary{ filter:brightness(1.28) saturate(.85); }
   .appt2.appt2-db-secondary:hover{ filter:brightness(1.36) saturate(.85); }
   /* Double booking (demande de Martin, 15 déc. 2026) : quand un rendez-vous posé par-dessus cache la
-     fin de celui d'en dessous, une ligne pointillée foncée marque cette fin cachée (avec l'heure).
+     fin de celui d'en dessous, une ligne pointillée, de la couleur du rendez-vous en plus foncé, marque cette fin cachée.
      Et au survol de la souris, le rendez-vous passe devant les autres pour qu'on lise tous ses
      services ; il reprend sa place dès que la souris s'en va. Seulement avec une souris : sur
      tablette, toucher le rendez-vous l'ouvre comme avant. */
-  .appt2-fin-cachee{ position:absolute; left:4px; right:4px; height:0; border-top:2px dashed rgba(20,32,32,.8); z-index:6; pointer-events:none; }
-  .appt2-fin-cachee span{ position:absolute; right:4px; top:-9px; padding:0 6px; border-radius:8px; background:rgba(20,32,32,.85); color:#fff;
-    font-family:'Josefin Sans',sans-serif; font-weight:600; font-size:10px; line-height:16px; white-space:nowrap; font-variant-numeric:tabular-nums; }
+  .appt2-fin-cachee{ position:absolute; left:4px; right:4px; height:0; border-top:2.5px dashed rgba(20,32,32,.8); z-index:6; pointer-events:none; }
   @media (hover:hover){
     .appt2:hover{ z-index:20; overflow:visible; min-height:fit-content; box-shadow:0 8px 22px rgba(0,0,0,.3); }
   }
@@ -2119,7 +2117,6 @@
     .horaire-grid-wrap{ overflow:visible; }
     .appt2{ left:2px; right:2px; padding:4px 5px; font-size:9.5px; border-radius:7px; line-height:1.25; }
     .appt2-fin-cachee{ left:2px; right:2px; }
-    .appt2-fin-cachee span{ display:none; }
     /* Le nom de la cliente passe sur sa propre ligne et se coupe avec « … » plutôt que de
        déborder du bloc ; le séparateur « · » n'a plus lieu d'être une fois les deux séparés. */
     .appt2 b .sep{ display:none; }
@@ -13276,10 +13273,19 @@ function applyApptOverlapStyle(el, layoutInfo){
   if(layoutInfo.col > 0) el.classList.add('appt2-db-secondary');
 }
 
+// Même teinte, plus foncée : chaque composante rouge/vert/bleu est rapprochée du noir.
+function foncerCouleur(hex, part){
+  const m = /^#?([0-9a-f]{6})$/i.exec(String(hex||'').trim());
+  if(!m) return null;
+  const n = parseInt(m[1], 16);
+  const c = [n>>16 & 255, n>>8 & 255, n & 255].map(v => Math.round(v*(1-part)));
+  return 'rgb(' + c.join(',') + ')';
+}
+
 // Fin cachée d'un double booking : un rendez-vous dessiné plus tard (donc par-dessus) qui commence
 // avant la fin d'un autre et finit après cache la fin de celui-ci. On pose alors une ligne
 // pointillée à l'heure de fin cachée, par-dessus les blocs, pour qu'on voie sa vraie durée.
-function poserFinsCachees(body, appts){
+function poserFinsCachees(body, appts, couleur){
   const items = appts.map((a, i) => {
     const d = new Date(a.start_at);
     return { a, i, d, debut: d.getTime(), fin: d.getTime() + (a.duration_minutes||0)*60000 };
@@ -13288,14 +13294,11 @@ function poserFinsCachees(body, appts){
     const cachee = items.some(y => y.i > x.i && y.debut < x.fin && y.fin > x.fin);
     if(!cachee) return;
     const debutStr = String(x.d.getHours()).padStart(2,'0')+':'+String(x.d.getMinutes()).padStart(2,'0');
-    const f = new Date(x.fin);
-    const finStr = String(f.getHours()).padStart(2,'0')+':'+String(f.getMinutes()).padStart(2,'0');
     const ligne = document.createElement('div');
     ligne.className = 'appt2-fin-cachee';
     ligne.style.top = (horTop(debutStr) + Math.max(horH(x.a.duration_minutes)-3, 20)) + 'px';
-    const nom = x.a.clients ? x.a.clients.first_name : '';
-    ligne.innerHTML = '<span>fin ' + finStr + (nom ? ' · ' + escapeHtml(nom) : '') + '</span>';
-    ligne.title = 'Fin du rendez-vous' + (nom ? ' de ' + nom : '') + ' à ' + finStr;
+    const fonce = foncerCouleur(couleur, 0.35);
+    if(fonce) ligne.style.borderTopColor = fonce;
     body.appendChild(ligne);
   });
 }
@@ -15939,7 +15942,7 @@ async function loadHoraire(){
       body.appendChild(el);
       renderDbSlotChip(body, a, emp.name, new Date(currentViewDate), empAppts);
     });
-    poserFinsCachees(body, empAppts);
+    poserFinsCachees(body, empAppts, emp.color_hex);
 
     col.appendChild(body);
     wrap.appendChild(col);
@@ -16082,7 +16085,7 @@ async function loadHoraireWeek(wrap){
       body.appendChild(el);
       renderDbSlotChip(body, a, employee.name, dayDate, dayAppts);
     });
-    poserFinsCachees(body, dayAppts);
+    poserFinsCachees(body, dayAppts, employee.color_hex);
 
     col.appendChild(body);
     wrap.appendChild(col);
