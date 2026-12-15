@@ -9514,6 +9514,7 @@ async function trouverPlaceAttente(id){
    « Trouver une place »). */
 var attentePlaceRdv = null;
 var attentePlaceListe = [];
+var attentePlaceDebut = null;   // premier moment encore libre dans la place annulée
 
 function attenteMomentDe(d){
   const h = d.getHours();
@@ -9542,12 +9543,49 @@ function attenteEcartsPour(a, employe, debut, rdvExistant){
   return ecarts;
 }
 
+function attenteDureeTexte(min){
+  if(min < 60) return min + ' min';
+  return Math.floor(min / 60) + ' h' + (min % 60 ? ' ' + String(min % 60).padStart(2, '0') : '');
+}
+
+// Le service voulu, s'il est dans la liste des services : son tarif et son temps pour cette personne.
+function attenteTrouverService(nomService, employe, niveau){
+  if(!nomService) return null;
+  const cle = texteSimple(nomService);
+  const svc = qaSvcs.find(x => serviceActif(x) && texteSimple(x.name || '') === cle) || qaSvcs.find(x => texteSimple(x.name || '') === cle);
+  if(!svc) return null;
+  const tier = tiersPourPersonne(qaTiers, svc.id, niveau, employe)[0] || qaTiers.find(t => t.service_id === svc.id);
+  if(!tier) return null;
+  return { tierId: tier.id, label: svc.name, duree: tarifEffectif(employe, tier).duration || 0 };
+}
+
 async function attenteCandidatsPour(rdv){
-  const { data, error } = await sbClient.from('liste_attente').select('*').eq('statut', 'en_attente')
-    .order('ajoute_le', { ascending:true }).order('id');
+  const debutPlace = new Date(rdv.start_at);
+  const finPlace = new Date(debutPlace.getTime() + (rdv.duration_minutes || 30) * 60000);
+  const debutJour = new Date(debutPlace); debutJour.setHours(0, 0, 0, 0);
+  const finJour = new Date(debutPlace); finJour.setHours(23, 59, 59, 999);
+  const [{ data, error }, { data: memeJour }, niveaux] = await Promise.all([
+    sbClient.from('liste_attente').select('*').eq('statut', 'en_attente').order('ajoute_le', { ascending:true }).order('id'),
+    // Le prochain rendez-vous de la personne ce jour-là dit combien de temps est vraiment libre.
+    sbClient.from('appointments').select('id, start_at, duration_minutes, client_status').eq('employee_name', rdv.employee_name)
+      .gte('start_at', debutJour.toISOString()).lte('start_at', finJour.toISOString()).order('start_at'),
+    getEmployeeTierLevelMap(),
+    loadQaServiceOptions(),
+    chargerServicesOfferts(),
+  ]);
   if(error) throw error;
   const tous = data || [];
-  const debut = new Date(rdv.start_at);
+  // Une partie de la place a peut-être déjà été reprise (ex. un service de 2 h dans une place de
+  // 3 h) : on cherche le premier moment encore libre, puis le temps jusqu'au rendez-vous suivant.
+  const occupes = (memeJour || []).filter(x => x.id !== rdv.id && x.client_status !== 'cancelled')
+    .map(x => { const d = new Date(x.start_at); return { d, f: new Date(d.getTime() + (x.duration_minutes || 30) * 60000) }; })
+    .sort((x, y) => x.d - y.d);
+  let debut = debutPlace;
+  occupes.forEach(o => { if(o.d <= debut && o.f > debut) debut = o.f; });
+  const comblee = debut >= finPlace;
+  const suivant = occupes.find(o => o.d >= debut);
+  const libre = comblee ? 0 : (suivant ? Math.round((suivant.d - debut) / 60000) : null);   // null = rien après ce jour-là
+  const niveau = niveaux[rdv.employee_name] || null;
   const ids = [...new Set(tous.filter(a => a.client_id).map(a => a.client_id))];
   const prochains = {};
   if(ids.length){
@@ -9560,9 +9598,16 @@ async function attenteCandidatsPour(rdv){
     if(a.client_id && a.client_id === rdv.client_id) return;      // c'est le client qui vient d'annuler
     const rdvExistant = a.client_id ? prochains[a.client_id] : null;
     const ecarts = attenteEcartsPour(a, rdv.employee_name, debut, rdvExistant);
-    if(ecarts) candidats.push({ a, rang: i + 1, ecarts, rdvExistant });
+    if(!ecarts) return;
+    // Un service plus court que la place convient (demandé par Martin le 15 déc. 2026) : seul un
+    // service trop long pour le temps libre est signalé.
+    const svc = attenteTrouverService(a.service, rdv.employee_name, niveau);
+    const duree = svc && svc.duree ? svc.duree : null;
+    if(duree && libre != null && duree > libre)
+      ecarts.push('Prend environ ' + attenteDureeTexte(duree) + ', la place libre fait ' + attenteDureeTexte(libre));
+    candidats.push({ a, rang: i + 1, ecarts, rdvExistant, svc, duree });
   });
-  return { candidats, total: tous.length };
+  return { candidats, total: tous.length, libre, debut, comblee, resteMin: Math.max(0, Math.round((finPlace - debut) / 60000)) };
 }
 
 async function majBoutonAttentePlace(rdv){
@@ -9574,10 +9619,11 @@ async function majBoutonAttentePlace(rdv){
   btn.style.display = 'flex';
   info.textContent = 'Recherche…';
   try{
-    const { candidats, total } = await attenteCandidatsPour(rdv);
+    const { candidats, total, comblee } = await attenteCandidatsPour(rdv);
     if(qaEditingApptRaw !== rdv) return;                           // une autre fenêtre a été ouverte entre-temps
     const bons = candidats.filter(c => !c.ecarts.length).length;
-    info.textContent = !total ? 'La liste est vide pour l’instant'
+    info.textContent = comblee ? 'La place a déjà été reprise'
+      : !total ? 'La liste est vide pour l’instant'
       : !candidats.length ? 'Personne dans la liste ne peut aller avec ' + rdv.employee_name
       : bons ? bons + (bons > 1 ? ' clients pourraient' : ' client pourrait') + ' prendre cette place' +
           (candidats.length > bons ? ' (+ ' + (candidats.length - bons) + ' autre' + (candidats.length - bons > 1 ? 's' : '') + ' à voir)' : '')
@@ -9594,24 +9640,32 @@ async function ouvrirAttentePlace(){
   attentePlaceRdv = rdv;
   const debut = new Date(rdv.start_at);
   const qui = document.getElementById('qaClientSearch').value.trim();
-  const duree = rdv.duration_minutes || 30;
-  document.getElementById('apSousTitre').textContent = 'Avec ' + rdv.employee_name + ' · ' + attenteQuandCourt(debut) +
-    ' · ' + (duree >= 60 ? Math.floor(duree / 60) + ' h' + (duree % 60 ? ' ' + String(duree % 60).padStart(2, '0') : '') : duree + ' min') +
+  const sousTitre = document.getElementById('apSousTitre');
+  const titreAvec = (quand, libre, auMoins) => 'Avec ' + rdv.employee_name + ' · ' + attenteQuandCourt(quand) + ' · ' +
+    (libre != null ? attenteDureeTexte(libre) + ' de libre' : 'au moins ' + attenteDureeTexte(auMoins) + ' de libre') +
     (qui ? ' · annulé par ' + qui : '');
+  sousTitre.textContent = titreAvec(debut, rdv.duration_minutes || 30);
   const zone = document.getElementById('apListe');
   zone.innerHTML = '<div class="sig-vide">Chargement…</div>';
   document.getElementById('attentePlaceOverlay').classList.add('show');
   let res;
   try{ res = await attenteCandidatsPour(rdv); }
   catch(e){ console.error(e); zone.innerHTML = '<div class="att-vide">La liste n’a pas pu être chargée. Vérifie la connexion Internet.</div>'; return; }
-  attentePlaceListe = res.candidats.map(c => c.a);
+  attentePlaceListe = res.candidats;
+  attentePlaceDebut = res.debut;
+  if(res.comblee){
+    sousTitre.textContent = 'Avec ' + rdv.employee_name + ' · ' + attenteQuandCourt(debut) + (qui ? ' · annulé par ' + qui : '');
+    zone.innerHTML = '<div class="att-vide">Cette place a déjà été reprise au complet.</div>';
+    return;
+  }
+  sousTitre.textContent = titreAvec(res.debut, res.libre, res.resteMin);
   const bons = res.candidats.filter(c => !c.ecarts.length);
   const autres = res.candidats.filter(c => c.ecarts.length);
   const ligne = (dt, dd) => '<dt>' + dt + '</dt><dd>' + dd + '</dd>';
   const carte = c => {
     const a = c.a;
     const chiffres = String(a.telephone || '').replace(/\D/g, '');
-    const devance = c.rdvExistant && new Date(c.rdvExistant.start_at) > debut;
+    const devance = c.rdvExistant && new Date(c.rdvExistant.start_at) > res.debut;
     return '<div class="att-carte">' +
       '<div class="att-haut"><div class="att-nom">' + escapeHtml(a.nom) +
         (a.client_id ? '' : ' <span class="att-tag">sans fiche</span>') + '</div>' +
@@ -9619,6 +9673,7 @@ async function ouvrirAttentePlace(){
       (a.telephone ? '<a class="att-tel" href="tel:' + escapeHtml(chiffres) + '">' + escapeHtml(a.telephone) + '</a>' : '') +
       '<dl class="att-details">' +
         (a.service ? ligne('Service', escapeHtml(a.service)) : '') +
+        (a.service ? ligne('Durée', c.duree ? 'environ ' + escapeHtml(attenteDureeTexte(c.duree)) : 'à confirmer (service pas dans la liste des services)') : '') +
         ligne('Avec', escapeHtml(attenteTexteQui(a))) +
         ligne('Quand', escapeHtml(attenteTexteQuand(a))) +
         (a.note ? ligne('Note', escapeHtml(a.note)) : '') +
@@ -9645,16 +9700,27 @@ function fermerAttentePlace(){
 }
 
 async function placerAttenteIci(id){
-  const a = attentePlaceListe.find(x => x.id === id);
+  const c = attentePlaceListe.find(x => x.a.id === id);
   const rdv = attentePlaceRdv;
-  if(!a || !rdv) return;
-  const debut = new Date(rdv.start_at);
+  if(!c || !rdv) return;
+  const a = c.a;
+  const debut = attentePlaceDebut || new Date(rdv.start_at);
   fermerAttentePlace();
   closeQuickAddModal();
   receduleEnAttente = { clientId: a.client_id || null, clientName: a.nom, attenteId: a.id, telephone: a.telephone };
   await openQuickAdd(rdv.employee_name, String(debut.getHours()).padStart(2, '0') + ':' + String(debut.getMinutes()).padStart(2, '0'), debut);
-  qaSetDurationMinutes(rdv.duration_minutes || 30);
-  if(a.service) document.getElementById('qaNote').value = a.service;
+  // Le rendez-vous ne bloque que le temps du service voulu : le reste de la place reste libre
+  // pour un autre client. Service inconnu : on garde la durée de la place, à ajuster à la main.
+  if(c.svc && c.svc.duree){
+    qaSelectedTiers = [{ tierId: c.svc.tierId, label: c.svc.label, duration: c.svc.duree }];
+    renderQaServiceSummary();
+    qaSetServiceView('summary');
+    qaSetDurationMinutes(c.svc.duree);
+  } else {
+    const reste = Math.round((new Date(rdv.start_at).getTime() + (rdv.duration_minutes || 30) * 60000 - debut.getTime()) / 60000);
+    qaSetDurationMinutes(Math.max(15, reste));
+    if(a.service) document.getElementById('qaNote').value = a.service;
+  }
   majBandeRecedule();
 }
 
