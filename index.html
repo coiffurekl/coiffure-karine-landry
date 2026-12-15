@@ -9707,7 +9707,7 @@ async function placerAttenteIci(id){
   const debut = attentePlaceDebut || new Date(rdv.start_at);
   fermerAttentePlace();
   closeQuickAddModal();
-  receduleEnAttente = { clientId: a.client_id || null, clientName: a.nom, attenteId: a.id, telephone: a.telephone };
+  receduleEnAttente = { clientId: a.client_id || null, clientName: a.nom, attenteId: a.id, telephone: a.telephone, remplaceRdvId: rdv.id };
   await openQuickAdd(rdv.employee_name, String(debut.getHours()).padStart(2, '0') + ':' + String(debut.getMinutes()).padStart(2, '0'), debut);
   // Le rendez-vous ne bloque que le temps du service voulu : le reste de la place reste libre
   // pour un autre client. Service inconnu : on garde la durée de la place, à ajuster à la main.
@@ -12802,6 +12802,7 @@ async function majPastilleAnnulations(){
     .from('appointments')
     .select('id, start_at, employee_name, clients(first_name,last_name)')
     .eq('client_status', 'cancelled')
+    .is('remplace_par', null)          // place reprise par la liste d'attente : plus rien à faire
     .gte('start_at', depuis)
     .order('start_at');
   if(error){ console.warn('Pastille annulations :', error); return; }
@@ -14649,6 +14650,13 @@ async function saveQuickAdd(){
     const memeClient = r.clientId ? r.clientId === qaSelectedClientId : texteSimple(clientName) === texteSimple(r.clientName || '');
     if(memeClient){
       if(r.attenteId) await marquerAttentePlacee(r.attenteId, clientId);
+      if(r.remplaceRdvId && newAppt && newAppt.id){
+        // Le rendez-vous annulé disparaît de l'horaire et du compteur rouge ; il reste en base
+        // pour les rapports. Supprimer le nouveau rendez-vous le fait réapparaître.
+        const { error: eRempl } = await sbClient.from('appointments').update({ remplace_par: newAppt.id }).eq('id', r.remplaceRdvId);
+        if(eRempl) console.error('Rendez-vous annulé non marqué remplacé', eRempl);
+        majPastilleAnnulations();
+      }
       annulerRecedule();
     }
   }
@@ -14675,6 +14683,7 @@ async function deleteQuickAppt(){
   if(error){ alert('Erreur : ' + error.message); return; }
   closeQuickAddModal();
   loadHoraire();
+  majPastilleAnnulations();   // si ce rendez-vous remplaçait une annulation, elle réapparaît
   if(qaRefreshClientId) loadAppointments(qaRefreshClientId);
 }
 
@@ -15636,7 +15645,7 @@ async function loadHoraire(){
 
     const [{ data: employeesData, error: e1 }, { data: apptsData, error: e2 }, { data: weeklyData, error: e3 }, { data: overrideData, error: e4 }] = await Promise.all([
       sbClient.from('employees').select('*').order('sort_order'),
-      sbClient.from('appointments').select('*, clients(first_name,last_name)')
+      sbClient.from('appointments').select('*, clients(first_name,last_name)').is('remplace_par', null)   // annulé repris par un autre : caché
         .gte('start_at', dayStart.toISOString()).lte('start_at', dayEnd.toISOString()).order('start_at'),
       sbClient.from('employee_weekly_hours').select('*').eq('weekday', weekday),
       sbClient.from('employee_day_overrides').select('*').eq('date', isoDate)
@@ -15786,7 +15795,7 @@ async function loadHoraireWeek(wrap){
     const isoStart = horDateISO(weekStart), isoEndExclusive = horDateISO(weekEnd);
     const [{ data: employeesData, error: e1 }, { data: apptsData, error: e2 }, { data: weeklyData, error: e3 }, { data: overrideData, error: e4 }] = await Promise.all([
       sbClient.from('employees').select('*').eq('name', empName).limit(1),
-      sbClient.from('appointments').select('*, clients(first_name,last_name)')
+      sbClient.from('appointments').select('*, clients(first_name,last_name)').is('remplace_par', null)   // annulé repris par un autre : caché
         .eq('employee_name', empName)
         .gte('start_at', weekStart.toISOString()).lt('start_at', weekEnd.toISOString()).order('start_at'),
       sbClient.from('employee_weekly_hours').select('*'),
