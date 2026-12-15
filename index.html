@@ -6198,7 +6198,8 @@ function selectClient(id){
       '<div class="client-notes-block"><span class="detail-label">Notes</span><div class="client-notes-text">'+escapeHtml(c.notes||'—')+'</div></div>' +
       '<div class="detail-actions">' +
         '<button class="btn-outline" onclick="openEditModal(\''+c.id+'\')">Modifier</button>' +
-        '<button class="btn-outline danger" onclick="deleteClient(\''+c.id+'\')">Supprimer</button>' +
+        // Supprimer une fiche : gestion seulement (tournée de sécurité du 15 déc. 2026, la base refuse aussi).
+        (estGestionnaire() ? '<button class="btn-outline danger" onclick="deleteClient(\''+c.id+'\')">Supprimer</button>' : '') +
       '</div>' +
       '<div class="rdv-section">' +
         '<div class="fiche-onglets">' +
@@ -6585,6 +6586,7 @@ async function clientsAvecLeMemeTelephone(telephone, saufId){
 }
 
 async function deleteClient(id){
+  if(!estGestionnaire()){ alert('Seule la gestion peut supprimer une fiche client.'); return; }
   if(!confirm('Supprimer cette fiche client ? Cette action est irréversible.')) return;
   const { error } = await sbClient.from('clients').delete().eq('id', id);
   if(error){
