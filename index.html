@@ -1352,13 +1352,18 @@
   .comptable-emp-row .cer-total{ font-family:'Playfair Display'; font-weight:600; font-size:17px; color:var(--teal-dk); }
   .comptable-search{ width:100%; max-width:420px; padding:10px 14px; border:1px solid var(--line); border-radius:10px; font-family:'Josefin Sans'; font-size:12.5px; margin-bottom:14px; }
   .comptable-invoice-wrap{ border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-  .comptable-invoice-row{ display:grid; grid-template-columns:90px 1.4fr 110px 1fr 130px 100px; gap:10px; align-items:center; padding:13px 18px; background:#fff; font-family:'Josefin Sans'; font-size:12.5px; border-top:1px solid var(--line); }
+  .comptable-invoice-row{ display:grid; grid-template-columns:90px 1.4fr 110px 1fr 130px 100px 34px; gap:10px; align-items:center; padding:13px 18px; background:#fff; font-family:'Josefin Sans'; font-size:12.5px; border-top:1px solid var(--line); }
   .comptable-invoice-row:first-child{ border-top:none; }
   .comptable-invoice-row.head{ background:var(--paper2); font-weight:600; text-transform:uppercase; font-size:10.5px; letter-spacing:.04em; color:var(--ink-soft); cursor:default; }
   .comptable-invoice-row:not(.head){ cursor:pointer; }
   .comptable-invoice-row:not(.head):hover{ background:var(--paper2); }
   .comptable-invoice-row .cir-num{ color:var(--ink-soft); }
   .comptable-invoice-row .cir-total{ font-family:'Playfair Display'; font-weight:600; text-align:right; }
+  /* Supprimer une facture d'essai (15 déc. 2026) : poubelle discrète au bout de la rangée. */
+  .cir-suppr{ width:30px; height:30px; border-radius:8px; border:1px solid transparent; background:transparent; color:var(--ink-soft); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; justify-self:end; }
+  .cir-suppr svg{ width:16px; height:16px; fill:currentColor; }
+  .cir-suppr:hover{ color:#B23A3A; border-color:#E4B4A8; background:#FBEAE6; }
+  .cir-suppr:focus-visible{ outline:2px solid #B23A3A; outline-offset:2px; }
   .comptable-invoice-empty{ padding:24px; text-align:center; color:var(--ink-soft); font-family:'Josefin Sans'; font-size:12.5px; }
 
   /* ---- Zone Comptable : page d'accueil ---- */
@@ -1924,8 +1929,8 @@
        à l'horizontale, au lieu de le laisser couper par overflow:hidden. */
     .comptable-invoice-wrap{ overflow-x:auto; }
     .comptable-invoice-row{
-      grid-template-columns:72px 1.2fr 84px 1fr 92px 82px;
-      gap:8px; padding:11px 12px; font-size:11.5px; min-width:520px;
+      grid-template-columns:72px 1.2fr 84px 1fr 92px 82px 32px;
+      gap:8px; padding:11px 12px; font-size:11.5px; min-width:560px;
     }
 
     /* Indicateur d'état technique : sans intérêt pour l'équipe, et il mangeait une rangée. */
@@ -3344,7 +3349,7 @@
       <input type="text" id="comptableSearch" class="comptable-search" placeholder="Chercher un client ou un numéro de facture…" oninput="onComptableSearchInput()">
       <div class="comptable-invoice-wrap">
         <div class="comptable-invoice-row head">
-          <span>Date</span><span>Client</span><span># Facture</span><span>Équipe</span><span>Paiement</span><span style="text-align:right;">Total</span>
+          <span>Date</span><span>Client</span><span># Facture</span><span>Équipe</span><span>Paiement</span><span style="text-align:right;">Total</span><span></span>
         </div>
         <div id="comptableInvoiceList"></div>
       </div>
@@ -6225,7 +6230,7 @@ async function loadAppointments(clientId){
   // Repère les factures déjà faites pour ces rendez-vous (invoices.appointment_id), pour savoir
   // pour lesquels on peut proposer « Voir la facture ».
   const apptIds = data.map(a => a.id);
-  const { data: invRows } = await sbClient.from('invoices').select('id, appointment_id').in('appointment_id', apptIds);
+  const { data: invRows } = await sbClient.from('invoices').select('id, appointment_id').in('appointment_id', apptIds).eq('status', 'paid');
   const invoiceByAppt = {};
   (invRows || []).forEach(inv => { if(inv.appointment_id) invoiceByAppt[inv.appointment_id] = inv.id; });
 
@@ -10788,8 +10793,31 @@ function renderComptableInvoiceList(){
       '<span>'+escapeHtml(inv.employee_name || '—')+'</span>'+
       '<span>'+escapeHtml(inv.payment_method || '—')+'</span>'+
       '<span class="cir-total">'+formatMoney(Number(inv.total))+'</span>'+
+      '<button type="button" class="cir-suppr" data-suppr-id="'+inv.id+'" title="Supprimer cette facture" aria-label="Supprimer la facture '+escapeHtml(inv.invoice_number || '')+'">'+
+        '<svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9zm4 2v8h2v-8h-2zm4 0v8h2v-8h-2z"/></svg></button>'+
       '</div>';
   }).join('') + plus;
+}
+
+// Supprimer une facture (factures d'essai, demandé par Martin le 15 déc. 2026). La facture est
+// marquée « annulée » plutôt qu'effacée : elle disparaît des ventes, des rapports, des commissions
+// et du dossier du client, mais reste récupérable en base si on s'est trompé.
+async function supprimerFactureVentes(invoiceId){
+  const inv = comptableRepInvoicesCache.find(i => i.id === invoiceId);
+  if(!inv) return;
+  const client = inv.clients ? ((inv.clients.first_name||'')+' '+(inv.clients.last_name||'')).trim() : '';
+  const d = new Date(inv.issued_at);
+  const quand = d.toLocaleDateString('fr-CA', { day:'numeric', month:'long' }) + ' à ' +
+    String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0');
+  if(!confirm('Supprimer la facture ' + (inv.invoice_number || '') + ' ?\n\n' +
+      (client ? client + ' — ' : '') + quand + ' — ' + formatMoney(Number(inv.total)) + '\n\n' +
+      'Elle sera retirée des ventes, des rapports, des commissions et du dossier du client.')) return;
+  const { error } = await sbClient.from('invoices').update({ status:'cancelled' }).eq('id', invoiceId);
+  if(error){ alert('Erreur : ' + error.message); return; }
+  rapCache.clear();
+  await loadComptableReportData('ventes');
+  await renderComptableVentesTable();
+  renderComptableInvoiceList();
 }
 
 // Affiche le reçu d'une facture existante, peu importe d'où on l'appelle (historique Comptable,
@@ -11236,6 +11264,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if(e.target.closest('.qa-svc-back')) factBackToProductBrands();
   });
   document.getElementById('comptableInvoiceList').addEventListener('click', e => {
+    const suppr = e.target.closest('.cir-suppr');
+    if(suppr){ supprimerFactureVentes(suppr.dataset.supprId); return; }
     const row = e.target.closest('.comptable-invoice-row');
     if(row && row.dataset.invoiceId) openComptableInvoiceReceipt(row.dataset.invoiceId);
   });
@@ -14470,7 +14500,7 @@ async function updatePatronBadge(){
 async function getInvoicedApptIds(apptIds){
   const ids = (apptIds||[]).filter(Boolean);
   if(!ids.length) return new Set();
-  const { data, error } = await sbClient.from('invoices').select('appointment_id').in('appointment_id', ids);
+  const { data, error } = await sbClient.from('invoices').select('appointment_id').in('appointment_id', ids).eq('status', 'paid');
   if(error){ console.error(error); return new Set(); }
   return new Set((data||[]).filter(r => r.appointment_id).map(r => r.appointment_id));
 }
