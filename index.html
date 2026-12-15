@@ -21,7 +21,7 @@
   /* ---------- Thème saisonnier (Zone Configuration > Thème saisonnier) ----------
      Décoration légère et 100% CSS (aucune image) ajoutée sous la barre de navigation
      quand un thème autre que "normal" est actif. Voir THEME_PALETTES dans le script. */
-  .theme-lights{ display:flex; align-items:center; justify-content:space-evenly; gap:6px; height:50px; padding:4px 24px; overflow:visible;
+  .theme-lights{ display:flex; align-items:center; justify-content:space-evenly; gap:6px; height:50px; padding:4px 24px; overflow:hidden; /* hidden (15 déc. 2026) : sur téléphone, les ampoules en trop élargissaient la page et coupaient les fenêtres à droite */
     background:linear-gradient(rgba(91,110,108,.35),rgba(91,110,108,.35)) no-repeat left 50%/100% 1px; }
   .theme-bulb{ width:15px; height:15px; border-radius:50%; flex-shrink:0; box-shadow:0 0 10px 2px currentColor; }
   /* Motifs de guirlande spécifiques à chaque thème (Saint-Valentin = coeurs, Halloween = chauves-souris,
@@ -182,6 +182,88 @@
   .achats-faits .achats-ligne{ border-bottom-color:transparent; padding:7px 2px; }
   .achats-faits .achats-rond{ background:var(--teal-dk); }
   .achats-faits .achats-texte{ text-decoration:line-through; color:var(--ink-soft); }
+
+  /* ---- Page couverture : groupes de liens du bas (15 déc. 2026) ---- */
+  .bb-groupe{ display:flex; align-items:center; gap:22px; }
+  /* ---- Problème ou idée (15 déc. 2026) ---- */
+  #signalOverlay .modal-card{ width:520px; }
+  .sig-onglets{ display:flex; gap:6px; margin:-6px 0 16px; background:var(--paper2); border-radius:12px; padding:4px; }
+  .sig-onglets button{ flex:1; border:0; background:none; border-radius:9px; padding:10px 8px; font-family:'Josefin Sans'; font-size:14px; color:var(--ink-soft); cursor:pointer; }
+  .sig-onglets button.on{ background:#fff; color:var(--teal-dk); font-weight:700; box-shadow:0 1px 4px rgba(0,0,0,.08); }
+  .sig-intro{ font-family:'Poppins'; font-size:14px; color:var(--ink-soft); margin:0 0 14px; line-height:1.5; }
+  .sig-genres{ display:flex; gap:10px; margin-bottom:12px; }
+  .sig-genres button{ flex:1; padding:13px 10px; border:2px solid var(--line); border-radius:12px; background:#fff; font-family:'Josefin Sans'; font-size:15px; color:var(--ink); cursor:pointer; }
+  .sig-genres button.on{ border-color:var(--teal-dk); background:#EAF2F1; color:var(--teal-dk); font-weight:700; }
+  #signalTexte{ min-height:120px; }
+  .sig-contexte{ font-family:'Poppins'; font-size:12px; color:var(--ink-soft); margin:-6px 0 12px; }
+  .sig-etat{ font-family:'Josefin Sans'; font-size:13px; color:#9B3A22; margin:-4px 0 10px; }
+  .sig-etat:empty{ display:none; }
+  .sig-merci{ text-align:center; padding:10px 0 4px; font-family:'Poppins'; font-size:15px; color:var(--ink); }
+  .sig-merci b{ display:block; font-family:'Playfair Display'; font-style:italic; font-size:22px; color:var(--teal-dk); margin-bottom:6px; }
+  .sig-liste h4{ font-family:'Josefin Sans'; font-size:12.5px; font-weight:600; letter-spacing:.07em; text-transform:uppercase; color:var(--ink-soft); margin:14px 0 6px; }
+  .sig-ligne{ display:flex; gap:10px; align-items:flex-start; padding:11px 0; border-bottom:1px solid var(--line); }
+  .sig-ligne:last-child{ border-bottom:0; }
+  .sig-genre{ flex:0 0 auto; font-family:'Josefin Sans'; font-size:11px; font-weight:700; letter-spacing:.05em; text-transform:uppercase; padding:4px 8px; border-radius:999px; margin-top:2px; }
+  .sig-probleme{ background:#FBEDE6; color:#9B3A22; }
+  .sig-idee{ background:#EAF2F1; color:var(--teal-dk); }
+  .sig-corps{ flex:1; min-width:0; }
+  .sig-texte{ font-family:'Poppins'; font-size:14px; color:var(--ink); white-space:pre-line; overflow-wrap:anywhere; }
+  .sig-qui{ font-family:'Poppins'; font-size:12px; color:var(--ink-soft); margin-top:3px; }
+  .sig-regle{ flex:0 0 auto; border:1px solid var(--teal-dk); color:var(--teal-dk); background:#fff; border-radius:9px; padding:7px 11px; font-family:'Josefin Sans'; font-size:13px; cursor:pointer; }
+  .sig-regle:hover{ background:var(--teal-dk); color:#fff; }
+  .sig-regles .sig-texte{ color:var(--ink-soft); text-decoration:line-through; }
+  .sig-vide{ font-family:'Poppins'; font-size:14px; color:var(--ink-soft); padding:10px 0; }
+  /* ---- Liste d'attente (15 déc. 2026) ---- */
+  .att-tete{ display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap; }
+  .att-ajout-btn{ height:46px; padding:0 20px; border:0; border-radius:12px; background:var(--teal-dk); color:#fff; font-family:'Josefin Sans'; font-size:15px; font-weight:600; letter-spacing:.03em; cursor:pointer; }
+  .att-filtres{ display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin:4px 0 16px; font-family:'Josefin Sans'; font-size:14px; color:var(--ink-soft); }
+  .att-filtres select{ height:42px; padding:0 12px; border:1px solid var(--line); border-radius:10px; font-family:'Josefin Sans'; font-size:15px; color:var(--ink); background:#fff; }
+  .att-liste{ display:grid; grid-template-columns:repeat(auto-fill, minmax(330px, 1fr)); gap:14px; }
+  .att-carte{ background:#fff; border:1px solid var(--line); border-radius:16px; padding:16px 18px 14px; display:flex; flex-direction:column; gap:8px; }
+  .att-haut{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+  .att-nom{ font-family:'Josefin Sans'; font-size:19px; font-weight:700; color:var(--ink); overflow-wrap:anywhere; }
+  .att-tag{ display:inline-block; font-size:10.5px; font-weight:600; letter-spacing:.05em; text-transform:uppercase; color:var(--ink-soft); background:var(--paper2); border-radius:999px; padding:2px 8px; vertical-align:middle; }
+  .att-tag-rouge{ background:#FBEDE6; color:#9B3A22; }
+  .att-rang{ flex:0 0 auto; display:flex; align-items:center; gap:2px; font-family:'Josefin Sans'; font-size:12px; color:var(--ink-soft); white-space:nowrap; margin:-4px -8px 0 0; }
+  .att-tel{ font-family:'Poppins'; font-size:15px; color:var(--teal-dk); text-decoration:none; font-variant-numeric:tabular-nums; align-self:flex-start; }
+  .att-tel:hover{ text-decoration:underline; }
+  .att-details{ display:grid; grid-template-columns:auto 1fr; gap:4px 12px; margin:2px 0 0; font-family:'Poppins'; font-size:13.5px; }
+  .att-details dt{ color:var(--ink-soft); font-size:12px; font-family:'Josefin Sans'; letter-spacing:.04em; text-transform:uppercase; padding-top:2px; }
+  .att-details dd{ margin:0; color:var(--ink); overflow-wrap:anywhere; }
+  .att-qui-ajout{ font-family:'Poppins'; font-size:11.5px; color:var(--ink-soft); }
+  .att-actions{ display:flex; gap:8px; flex-wrap:wrap; margin-top:4px; }
+  .att-actions button{ height:40px; padding:0 13px; border-radius:10px; border:1px solid var(--line); background:#fff; font-family:'Josefin Sans'; font-size:14px; color:var(--ink); cursor:pointer; }
+  .att-actions .att-placer{ background:var(--teal-dk); border-color:var(--teal-dk); color:#fff; font-weight:600; }
+  .att-actions button:hover{ border-color:var(--teal-dk); }
+  .att-fini{ opacity:.72; }
+  .att-vide{ background:#fff; border:1px dashed var(--line); border-radius:16px; padding:26px 20px; text-align:center; font-family:'Poppins'; font-size:15px; color:var(--ink-soft); grid-column:1 / -1; }
+  #attenteOverlay .modal-card{ width:580px; }
+  /* Liste d'attente depuis un rendez-vous annulé (15 déc. 2026) */
+  .qa-attente-btn{ display:flex; align-items:center; gap:12px; width:100%; margin-top:12px; padding:12px 16px; border:1.5px dashed var(--teal-dk); border-radius:12px; background:#F1F6F5; color:var(--teal-dk); font-family:'Josefin Sans'; font-size:15px; font-weight:700; letter-spacing:.02em; text-align:left; cursor:pointer; }
+  .qa-attente-btn:hover{ background:#E6F0EE; }
+  .qa-attente-info{ flex:1; font-family:'Poppins'; font-weight:400; font-size:12.5px; letter-spacing:normal; color:var(--ink-soft); }
+  .qa-attente-btn .chev{ font-size:20px; line-height:1; }
+  #attentePlaceOverlay .modal-card{ width:560px; }
+  #attentePlaceOverlay .att-liste{ grid-template-columns:1fr; }
+  .ap-sous-titre{ font-family:'Poppins'; font-size:13.5px; color:var(--ink-soft); margin:-6px 0 16px; }
+  .ap-groupe{ font-family:'Josefin Sans'; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); margin:18px 0 8px; }
+  .ap-groupe:first-of-type{ margin-top:0; }
+  .ap-ecarts{ font-family:'Poppins'; font-size:12.5px; color:#9B3A22; }
+  .ap-plus{ font-family:'Poppins'; font-size:12.5px; color:var(--teal-dk); }
+  .ap-bas{ display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; margin-top:18px; }
+  .ap-lien{ background:none; border:0; padding:6px 0; font-family:'Josefin Sans'; font-size:14px; color:var(--teal-dk); text-decoration:underline; cursor:pointer; }
+  .att-form-ligne{ display:grid; grid-template-columns:1fr 1fr; gap:0 14px; }
+  .att-info-client{ font-family:'Poppins'; font-size:12.5px; color:var(--teal-dk); margin:-10px 0 14px; text-transform:none; letter-spacing:normal; }
+  .att-info-client:empty{ display:none; }
+  .att-section{ font-size:11.5px; color:var(--ink-soft); font-family:'Josefin Sans'; letter-spacing:.04em; text-transform:uppercase; margin:0 0 7px; }
+  .att-aide{ text-transform:none; letter-spacing:normal; font-size:12px; font-family:'Poppins'; }
+  .att-puces{ display:flex; flex-wrap:wrap; gap:7px; margin-bottom:16px; }
+  .att-puce{ padding:9px 13px; border:1.5px solid var(--line); border-radius:999px; background:#fff; font-family:'Josefin Sans'; font-size:14px; color:var(--ink); cursor:pointer; }
+  .att-puce.on{ border-color:var(--teal-dk); background:var(--teal-dk); color:#fff; }
+  .att-puce:disabled{ opacity:.45; cursor:default; }
+  .att-etat{ font-family:'Josefin Sans'; font-size:13.5px; color:#9B3A22; margin:-4px 0 10px; }
+  .att-etat:empty{ display:none; }
+  @media (max-width:600px){ .att-form-ligne{ grid-template-columns:1fr; } .att-liste{ grid-template-columns:1fr; } }
 
   /* ================= INTERNAL NAV ================= */
   .app-nav{
@@ -1865,6 +1947,7 @@
     .brush-content .lbl{ white-space:normal; font-size:11.5px; line-height:1.18; }
     .bottombar{ flex-direction:column; gap:10px; align-items:center; padding-top:14px; text-align:center; }
     .achats-lien{ margin-left:0; }
+    .bb-groupe{ flex-wrap:wrap; justify-content:center; gap:10px 22px; }
     .footer-note{ margin-top:10px; }
 
     /* ---- Barre de navigation interne (toutes les pages sauf la couverture) ---- */
@@ -2197,8 +2280,14 @@
       </div>
     </div>
     <div class="bottombar">
-      <div class="zone-link clickable" onclick="go('screen-comptable')">Zone Gestionnaire &#128274;</div>
-      <div class="zone-link clickable achats-lien" onclick="go('screen-achats')">Liste d’achats<span id="achatsCompte" class="achats-compte" aria-label="articles à acheter"></span></div>
+      <div class="bb-groupe">
+        <div class="zone-link clickable" onclick="go('screen-comptable')">Zone Gestionnaire &#128274;</div>
+        <div class="zone-link clickable" onclick="go('screen-attente')">Liste d’attente<span id="attenteCompte" class="achats-compte" aria-label="clients en attente"></span></div>
+      </div>
+      <div class="bb-groupe achats-lien">
+        <div class="zone-link clickable" onclick="ouvrirSignalement()">Problème ou idée<span id="signalCompte" class="achats-compte" aria-label="signalements à regarder"></span></div>
+        <div class="zone-link clickable" onclick="go('screen-achats')">Liste d’achats<span id="achatsCompte" class="achats-compte" aria-label="articles à acheter"></span></div>
+      </div>
     </div>
     <div class="footer-note">La Coiffure par Karine Landry — maquette</div>
   </div>
@@ -2224,6 +2313,102 @@
       <div id="achatsListe" class="achats-liste"><div class="list-msg">Chargement…</div></div>
     </div>
     <div id="achatsFaits" class="achats-faits"></div>
+  </div>
+</div>
+
+<!-- ======================= LISTE D'ATTENTE ======================= -->
+<!-- Demandé par Martin le 15 déc. 2026 : les clients qui attendent une place (plus tôt, ou avec une
+     personne précise). Tout le monde voit la même liste ; « Trouver une place » mène à l'Horaire. -->
+<div class="screen" id="screen-attente">
+  <div class="app-nav">
+    <div class="nav-left"><img class="clickable" onclick="go('screen-cover')" data-imgref="g1"><div class="nav-links"><span class="clickable" onclick="go('screen-horaire')">Horaire</span><span class="clickable" onclick="go('screen-facture')">Facturation</span><span class="clickable" onclick="goToClientsTab()">Clients</span><span class="clickable" onclick="go('screen-prix')">Prix</span></div></div>
+    <div class="nav-links"><span class="clickable" onclick="go('screen-comptable')">Gestionnaire</span><span class="clickable" onclick="go('screen-performances')">Mes performances</span></div>
+  </div>
+  <div class="app-shell">
+    <div class="page-head att-tete"><h1><span class="clickable" onclick="go('screen-cover')" title="Retour">&larr;</span> Liste d’attente</h1>
+      <button type="button" class="att-ajout-btn" onclick="ouvrirAttenteForm()">+ Ajouter un client</button></div>
+    <p class="crep-hint">Les clients qui attendent une place. Quand un rendez-vous se libère, regarde ici qui pourrait le prendre : le premier inscrit est en haut.</p>
+    <div class="att-filtres"><span>Qui peut les prendre :</span>
+      <select id="attenteFiltre" onchange="renderAttente()" aria-label="Filtrer selon la personne de l’équipe"><option value="">Toute l’équipe</option></select>
+      <span id="attenteResume"></span></div>
+    <div id="attenteListe" class="att-liste"><div class="att-vide">Chargement…</div></div>
+    <div id="attenteFaits" class="achats-faits"></div>
+  </div>
+</div>
+
+<!-- Fenêtre : ajouter ou modifier une personne dans la liste d'attente -->
+<div class="modal-overlay" id="attenteOverlay" onclick="if(event.target===this) fermerAttenteForm()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="attenteFormTitre">
+    <h3 id="attenteFormTitre">Ajouter à la liste d’attente</h3>
+    <label>Client
+      <input id="attClient" type="text" autocomplete="off" maxlength="120" placeholder="Nom ou téléphone" oninput="chercherClientAttente()">
+    </label>
+    <div id="attClientResults" class="qa-results" style="display:none; margin:-10px 0 14px;"></div>
+    <div id="attClientInfo" class="att-info-client"></div>
+    <div class="att-form-ligne">
+      <label>Téléphone<input id="attTel" type="tel" maxlength="40" autocomplete="off" placeholder="418-555-1234"></label>
+      <label>Service voulu<input id="attService" type="text" maxlength="200" list="attServicesListe" placeholder="Ex. : coupe et couleur"></label>
+    </div>
+    <datalist id="attServicesListe"></datalist>
+    <label>Va habituellement avec
+      <select id="attHabituel" onchange="majChoixQuiAttente()"></select>
+    </label>
+    <div class="att-section">Qui peut s’en occuper</div>
+    <div class="att-puces" id="attQui">
+      <button type="button" class="att-puce" data-qui="habituel" onclick="choisirQuiAttente('habituel')">Seulement la personne habituelle</button>
+      <button type="button" class="att-puce" data-qui="tous" onclick="choisirQuiAttente('tous')">N’importe qui</button>
+      <button type="button" class="att-puce" data-qui="choix" onclick="choisirQuiAttente('choix')">Certaines personnes</button>
+    </div>
+    <div class="att-puces" id="attCoiffeurs" style="display:none;"></div>
+    <div class="att-section">Disponibilités <span class="att-aide">(rien de coché = n’importe quand)</span></div>
+    <div class="att-puces" id="attJours"></div>
+    <div class="att-puces" id="attMoments"></div>
+    <div class="att-form-ligne">
+      <label>Au plus tard le <span class="att-aide">(facultatif)</span><input id="attAvant" type="date"></label>
+      <div></div>
+    </div>
+    <label>Note <span class="att-aide">(facultatif)</span><textarea id="attNote" rows="2" maxlength="600" placeholder="Ex. : veut devancer son rendez-vous du 12 janvier"></textarea></label>
+    <div id="attEtat" class="att-etat" role="status"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-outline" onclick="fermerAttenteForm()">Annuler</button>
+      <button type="button" class="btn-solid" id="attEnregistrer" onclick="enregistrerAttente()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Fenêtre : Problème ou idée (15 déc. 2026). Toute l'équipe peut écrire ; la gestion lit. -->
+<div class="modal-overlay" id="signalOverlay" onclick="if(event.target===this) fermerSignalement()">
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="signalTitre">
+    <h3 id="signalTitre">Problème ou idée</h3>
+    <div class="sig-onglets" id="signalOnglets" style="display:none;">
+      <button type="button" data-onglet="ecrire" onclick="ongletSignalement('ecrire')">Écrire</button>
+      <button type="button" data-onglet="voir" onclick="ongletSignalement('voir')">Ce que l’équipe a envoyé <span id="signalCompteOnglet" class="achats-compte"></span></button>
+    </div>
+    <div id="signalEcrire">
+      <div id="signalForm">
+        <p class="sig-intro">Quelque chose ne fonctionne pas, ou tu as une idée pour améliorer le logiciel ? Écris-le ici : la gestion va le lire.</p>
+        <div class="sig-genres">
+          <button type="button" data-genre="probleme" onclick="choisirGenreSignal('probleme')">Un problème</button>
+          <button type="button" data-genre="idee" onclick="choisirGenreSignal('idee')">Une idée</button>
+        </div>
+        <textarea id="signalTexte" maxlength="2000" aria-label="Description" style="display:block; width:100%; padding:11px 13px; border:1px solid var(--line); border-radius:9px; font-family:'Poppins'; font-size:14.5px; color:var(--ink); margin-bottom:12px; resize:vertical;"></textarea>
+        <div class="sig-contexte" id="signalContexte"></div>
+        <div id="signalEtat" class="sig-etat" role="status"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn-outline" onclick="fermerSignalement()">Annuler</button>
+          <button type="button" class="btn-solid" id="signalEnvoyer" onclick="envoyerSignalement()">Envoyer</button>
+        </div>
+      </div>
+      <div id="signalMerci" class="sig-merci" style="display:none;">
+        <b>Merci! C’est noté.</b>
+        La gestion va le regarder.
+        <div class="modal-actions" style="justify-content:center; margin-top:18px;">
+          <button type="button" class="btn-outline" onclick="ouvrirSignalement()">Écrire autre chose</button>
+          <button type="button" class="btn-solid" onclick="fermerSignalement()">Fermer</button>
+        </div>
+      </div>
+    </div>
+    <div id="signalVoir" class="sig-liste" style="display:none;"></div>
   </div>
 </div>
 
@@ -2576,6 +2761,9 @@
         <span class="chev">&rsaquo;</span>
       </button>
     </div>
+    <button type="button" class="qa-attente-btn" id="qaAttenteBtn" onclick="ouvrirAttentePlace()" style="display:none;">
+      <span>Liste d’attente</span><span class="qa-attente-info" id="qaAttenteInfo"></span><span class="chev">&rsaquo;</span>
+    </button>
   </div>
 </div>
 
@@ -2586,6 +2774,20 @@
     <h3 class="dh-nom">Historique</h3>
     <p class="dh-date" id="hrSousTitre"></p>
     <div class="hr-liste" id="hrListe"></div>
+  </div>
+</div>
+
+<!-- ============ LISTE D'ATTENTE pour une place libérée (rendez-vous annulé) ============ -->
+<div class="modal-overlay" id="attentePlaceOverlay" onclick="if(event.target.id==='attentePlaceOverlay') fermerAttentePlace();">
+  <div class="modal-card" role="dialog" aria-labelledby="apTitre">
+    <button type="button" class="db-slot-close" onclick="fermerAttentePlace()" aria-label="Fermer">&times;</button>
+    <h3 id="apTitre">Qui pourrait prendre cette place ?</h3>
+    <p class="ap-sous-titre" id="apSousTitre"></p>
+    <div id="apListe"></div>
+    <div class="ap-bas">
+      <button type="button" class="ap-lien" onclick="fermerAttentePlace(); closeQuickAddModal(); go('screen-attente');">Voir toute la liste d’attente</button>
+      <button type="button" class="btn-outline" onclick="fermerAttentePlace()">Fermer</button>
+    </div>
   </div>
 </div>
 
@@ -3755,6 +3957,8 @@ function performGo(id){
   // plutôt que de le rouvrir par surprise plus tard.
   if(qaResumeSnapshot && id !== 'screen-clients' && id !== 'screen-horaire') qaResumeSnapshot = null;
   if(receduleEnAttente && id !== 'screen-clients' && id !== 'screen-horaire') receduleEnAttente = null;
+  // Pour « Problème ou idée » (ouvert depuis la page couverture) : l'écran où l'on était juste avant.
+  if(id === 'screen-cover' && currentScreenId && currentScreenId !== 'screen-cover') ecranAvantCouverture = currentScreenId;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   currentScreenId = id;
@@ -3781,9 +3985,10 @@ function performGo(id){
   if(id === 'screen-performances') loadPerformances();
   if(id === 'screen-caisse') enterCaisseScreen();
   if(id === 'screen-achats') loadAchats();
+  if(id === 'screen-attente') loadAttente();
   if(id === 'screen-rdv'){ fermerEnvoiLien(); loadEnLigne(); }
   if(id === 'screen-comptable-enligne') chargerEnLigneReglages();
-  if(id === 'screen-cover'){ majCompteAchats(); majCompteEnLigne(); }
+  if(id === 'screen-cover'){ majCompteAchats(); majCompteEnLigne(); majCompteAttente(); majCompteSignal(); }
 }
 
 function openComptablePinModal(targetId){
@@ -5933,6 +6138,8 @@ async function chargerMonRole(){
   monNom = ligne.employees ? ligne.employees.name : null;
   majCompteAchats();
   majCompteEnLigne();
+  majCompteAttente();
+  majCompteSignal();
 }
 
 // Un seul balayage du document : les liens vers les deux zones réservées sont éparpillés dans
@@ -6486,13 +6693,14 @@ function closeClientModal(){
    et le rendez-vous ou la facture reprend là où il en était une fois la fiche enregistrée. */
 let clientCreeResolveur = null;
 
-function creerClientAvecFiche(nomTape){
+function creerClientAvecFiche(nomTape, telephone){
   return new Promise(resolve => {
     if(clientCreeResolveur){ const r = clientCreeResolveur; clientCreeResolveur = null; r(null); }
     openAddModal();
     const { first, last } = splitClientName(nomTape || '');
     document.getElementById('fName').value = first || '';
     document.getElementById('fLast').value = last || '';
+    if(telephone) document.getElementById('fPhone').value = telephone;   // venu de la liste d'attente
     clientCreeResolveur = resolve;
     setTimeout(() => document.getElementById(!first ? 'fName' : (!last ? 'fLast' : 'fPhone')).focus(), 60);
   });
@@ -7526,7 +7734,15 @@ async function repondreRecedule(oui){
   document.getElementById('receduleOverlay').classList.remove('show');
   if(!oui || !r) return;
   receduleEnAttente = { clientId: r.clientId, clientName: r.clientName };
+  await allerPlacerClient(r.employeeName);
+}
+
+// Ouvre l'Horaire (semaine de cette personne, ou toute l'équipe) avec receduleEnAttente déjà choisi.
+// Sert au « On recédule » après une facture et au bouton « Trouver une place » de la liste d'attente.
+async function allerPlacerClient(employeeName){
+  const r = { employeeName };
   currentViewDate = new Date();
+  if(!r.employeeName) resetToAllEmployeesDayMode();
   if(r.employeeName){
     // Semaine de la coiffeuse, réglée SANS lancer loadHoraire() : go() fait le seul chargement.
     const { data: emp } = await sbClient.from('employees').select('color_hex').eq('name', r.employeeName).limit(1);
@@ -8842,6 +9058,604 @@ async function retirerAchat(id){
   if(error){ document.getElementById('achatsEtat').textContent = 'L’article n’a pas été retiré. Réessaie.'; return; }
   achatsCache = achatsCache.filter(x => x.id !== id);
   renderAchats();
+}
+
+/* ---- Problème ou idée (15 déc. 2026, demandé par Martin) ----
+   Toute l'équipe peut envoyer un problème ou une idée (table signalements) ; seule la gestion les
+   lit et les marque « Réglé ». On joint le nom, l'écran où l'on était avant la page couverture et
+   le type d'appareil, pour que la remarque soit compréhensible sans avoir à demander. */
+var ecranAvantCouverture = null;
+var signalGenre = 'probleme';
+var signalCache = [];
+
+function nomEcran(id){
+  if(!id) return null;
+  if(id === 'screen-cover') return 'Page couverture';
+  const h = document.querySelector('#' + id + ' .page-head h1') || document.querySelector('#' + id + ' h1');
+  const t = h ? h.textContent.replace(/←/g, '').replace(/\s+/g, ' ').trim() : '';
+  return (t || id.replace(/^screen-/, '')).slice(0, 80);
+}
+
+function appareilCourt(){
+  const u = navigator.userAgent || '';
+  if(/iPad/.test(u) || (/Macintosh/.test(u) && navigator.maxTouchPoints > 1)) return 'iPad';
+  if(/iPhone/.test(u)) return 'iPhone';
+  if(/Android/.test(u)) return /Mobile/.test(u) ? 'Téléphone Android' : 'Tablette Android';
+  return 'Ordinateur';
+}
+
+function choisirGenreSignal(g){
+  signalGenre = g;
+  document.querySelectorAll('.sig-genres button').forEach(b => b.classList.toggle('on', b.dataset.genre === g));
+  document.getElementById('signalTexte').placeholder = g === 'idee'
+    ? 'Ton idée en quelques mots…'
+    : 'Qu’est-ce qui ne fonctionne pas ? Qu’est-ce que tu faisais à ce moment-là ?';
+}
+
+function ongletSignalement(o){
+  document.querySelectorAll('#signalOnglets button').forEach(b => b.classList.toggle('on', b.dataset.onglet === o));
+  document.getElementById('signalEcrire').style.display = o === 'ecrire' ? '' : 'none';
+  document.getElementById('signalVoir').style.display = o === 'voir' ? '' : 'none';
+  if(o === 'voir') chargerSignalements();
+}
+
+function ouvrirSignalement(){
+  choisirGenreSignal('probleme');
+  document.getElementById('signalTexte').value = '';
+  document.getElementById('signalEtat').textContent = '';
+  document.getElementById('signalForm').style.display = '';
+  document.getElementById('signalMerci').style.display = 'none';
+  const ecran = nomEcran(ecranAvantCouverture);
+  document.getElementById('signalContexte').textContent = 'Envoyé par ' + achatsQui() + (ecran ? ' · dernier écran : ' + ecran : '');
+  document.getElementById('signalOnglets').style.display = estGestionnaire() ? 'flex' : 'none';
+  ongletSignalement('ecrire');
+  document.getElementById('signalOverlay').classList.add('show');
+  setTimeout(() => document.getElementById('signalTexte').focus(), 60);
+  if(estGestionnaire()) chargerSignalements();
+}
+
+function fermerSignalement(){
+  document.getElementById('signalOverlay').classList.remove('show');
+}
+
+async function envoyerSignalement(){
+  const champ = document.getElementById('signalTexte');
+  const etat = document.getElementById('signalEtat');
+  const texte = champ.value.trim();
+  etat.textContent = '';
+  if(!texte){ etat.textContent = 'Écris quelques mots avant d’envoyer.'; champ.focus(); return; }
+  const bouton = document.getElementById('signalEnvoyer');
+  bouton.disabled = true;
+  const { error } = await sbClient.from('signalements').insert({
+    genre: signalGenre, texte: texte.slice(0, 2000),
+    ecran: nomEcran(ecranAvantCouverture), appareil: appareilCourt(), par: achatsQui(),
+  });
+  bouton.disabled = false;
+  if(error){ etat.textContent = 'Ce n’est pas parti : ' + error.message; return; }
+  document.getElementById('signalForm').style.display = 'none';
+  document.getElementById('signalMerci').style.display = '';
+  if(estGestionnaire()) chargerSignalements();
+}
+
+async function majCompteSignal(){
+  const el = document.getElementById('signalCompte');
+  if(!el) return;
+  if(!estGestionnaire()){ el.textContent = ''; return; }
+  const { count, error } = await sbClient.from('signalements').select('id', { count:'exact', head:true }).is('regle_le', null);
+  el.textContent = (!error && count) ? String(count) : '';
+}
+
+async function chargerSignalements(){
+  if(!estGestionnaire()) return;
+  const zone = document.getElementById('signalVoir');
+  const depuis = new Date(Date.now() - 30 * 86400000).toISOString();
+  const { data, error } = await sbClient.from('signalements').select('*')
+    .or('regle_le.is.null,regle_le.gte.' + depuis).order('cree_le', { ascending:false });
+  if(error){ zone.innerHTML = '<div class="sig-vide">La liste n’a pas pu être chargée.</div>'; return; }
+  signalCache = data || [];
+  renderSignalements();
+}
+
+function renderSignalements(){
+  const ouverts = signalCache.filter(x => !x.regle_le);
+  const regles = signalCache.filter(x => x.regle_le);
+  const quand = iso => new Date(iso).toLocaleDateString('fr-CA', { day:'numeric', month:'short' }).replace('.', '') +
+    ' à ' + new Date(iso).toLocaleTimeString('fr-CA', { hour:'2-digit', minute:'2-digit' });
+  const ligne = (x, regle) =>
+    '<div class="sig-ligne">' +
+      '<span class="sig-genre sig-' + x.genre + '">' + (x.genre === 'idee' ? 'Idée' : 'Problème') + '</span>' +
+      '<div class="sig-corps"><div class="sig-texte">' + escapeHtml(x.texte) + '</div>' +
+        '<div class="sig-qui">' + escapeHtml([x.par, quand(x.cree_le), x.ecran ? 'écran : ' + x.ecran : null, x.appareil].filter(Boolean).join(' · ')) +
+        (regle ? '<br>Réglé le ' + escapeHtml(quand(x.regle_le)) + (x.regle_par ? ' par ' + escapeHtml(x.regle_par) : '') : '') + '</div></div>' +
+      '<button type="button" class="sig-regle" onclick="reglerSignalement(' + x.id + ', ' + (regle ? 'false' : 'true') + ')">' + (regle ? 'Rouvrir' : 'Réglé') + '</button>' +
+    '</div>';
+  document.getElementById('signalVoir').innerHTML =
+    (ouverts.length ? ouverts.map(x => ligne(x, false)).join('') : '<div class="sig-vide">Rien à regarder pour l’instant.</div>') +
+    (regles.length ? '<div class="sig-regles"><h4>Réglés ces 30 derniers jours</h4>' + regles.map(x => ligne(x, true)).join('') + '</div>' : '');
+  const n = ouverts.length ? String(ouverts.length) : '';
+  document.getElementById('signalCompteOnglet').textContent = n;
+  const pastille = document.getElementById('signalCompte');
+  if(pastille) pastille.textContent = n;
+}
+
+async function reglerSignalement(id, regle){
+  const maj = regle ? { regle_le: new Date().toISOString(), regle_par: achatsQui() } : { regle_le: null, regle_par: null };
+  const { error } = await sbClient.from('signalements').update(maj).eq('id', id);
+  if(error){ alert('Le changement n’a pas été enregistré : ' + error.message); return; }
+  const x = signalCache.find(y => y.id === id);
+  if(x) Object.assign(x, maj);
+  renderSignalements();
+}
+
+/* ---- Liste d'attente (15 déc. 2026, demandé par Martin) ----
+   Les clients qui attendent une place : qui, quel service, avec qui d'habitude, qui peut s'en
+   occuper, quand ils sont libres. « Trouver une place » ouvre l'Horaire avec le client déjà choisi
+   (même chemin que « On recédule ») ; le rendez-vous enregistré retire la personne de la liste. */
+var attenteCache = [];
+var attenteRdvParClient = {};
+var attenteEquipe = [];
+var attenteServicesCharges = false;
+var attenteEditId = null;
+var attenteClientId = null;
+var attenteQui = 'tous';
+var attenteRechercheMinuteur = null;
+const ATT_JOURS = [['lun','Lun'], ['mar','Mar'], ['mer','Mer'], ['jeu','Jeu'], ['ven','Ven'], ['sam','Sam'], ['dim','Dim']];
+const ATT_MOMENTS = [['matin','Matin'], ['apres-midi','Après-midi'], ['soir','Soir']];
+
+async function majCompteAttente(){
+  const el = document.getElementById('attenteCompte');
+  if(!el) return;
+  const { count, error } = await sbClient.from('liste_attente').select('id', { count:'exact', head:true }).eq('statut', 'en_attente');
+  el.textContent = (!error && count) ? String(count) : '';
+}
+
+async function attenteChargerEquipe(){
+  if(!attenteEquipe.length) attenteEquipe = await loadBookableEmployeeNames();
+  return attenteEquipe;
+}
+
+async function attenteChargerServices(){
+  if(attenteServicesCharges) return;
+  const { data } = await sbClient.from('services').select('name, archive').order('name');
+  const noms = [...new Set((data || []).filter(x => !x.archive && x.name).map(x => x.name.trim()))];
+  document.getElementById('attServicesListe').innerHTML = noms.map(n => '<option value="' + escapeHtml(n) + '">').join('');
+  attenteServicesCharges = true;
+}
+
+async function loadAttente(){
+  const liste = document.getElementById('attenteListe');
+  const depuis = new Date(Date.now() - 14 * 86400000).toISOString();
+  const [{ data, error }] = await Promise.all([
+    sbClient.from('liste_attente').select('*').or('statut.eq.en_attente,fini_le.gte.' + depuis)
+      .order('ajoute_le', { ascending:true }).order('id'),
+    attenteChargerEquipe(),
+  ]);
+  if(error){ console.error(error); liste.innerHTML = '<div class="att-vide">La liste n’a pas pu être chargée. Vérifie la connexion Internet.</div>'; return; }
+  attenteCache = data || [];
+  const sel = document.getElementById('attenteFiltre');
+  const garde = sel.value;
+  sel.innerHTML = '<option value="">Toute l’équipe</option>' + attenteEquipe.map(n => '<option>' + escapeHtml(n) + '</option>').join('');
+  sel.value = attenteEquipe.includes(garde) ? garde : '';
+  // Un rendez-vous déjà prévu pour ces clients (souvent, ils veulent le devancer).
+  attenteRdvParClient = {};
+  const ids = [...new Set(attenteCache.filter(a => a.statut === 'en_attente' && a.client_id).map(a => a.client_id))];
+  if(ids.length){
+    const { data: rdv } = await sbClient.from('appointments').select('client_id, start_at, employee_name, client_status')
+      .in('client_id', ids).gte('start_at', new Date().toISOString()).order('start_at');
+    (rdv || []).forEach(r => { if(r.client_status !== 'cancelled' && !attenteRdvParClient[r.client_id]) attenteRdvParClient[r.client_id] = r; });
+  }
+  renderAttente();
+  majCompteAttente();
+}
+
+function attenteQuiPeut(a){                 // null = tout le monde
+  if(a.qui === 'habituel') return a.habituel ? [a.habituel] : null;
+  if(a.qui === 'choix') return (a.coiffeurs && a.coiffeurs.length) ? a.coiffeurs : null;
+  return null;
+}
+
+function listeAvecOu(t){
+  return t.length < 2 ? t.join('') : t.slice(0, -1).join(', ') + ' ou ' + t[t.length - 1];
+}
+
+function attenteTexteQui(a){
+  if(a.qui === 'habituel' && a.habituel) return 'Seulement ' + a.habituel;
+  if(a.qui === 'choix' && a.coiffeurs && a.coiffeurs.length) return listeAvecOu(a.coiffeurs);
+  return 'N’importe qui' + (a.habituel ? ' (habituellement ' + a.habituel + ')' : '');
+}
+
+function attenteTexteQuand(a){
+  const jours = ATT_JOURS.filter(x => (a.jours || []).includes(x[0])).map(x => x[1].toLowerCase() + '.');
+  const moments = ATT_MOMENTS.filter(x => (a.moments || []).includes(x[0])).map(x => x[1].toLowerCase());
+  if(!jours.length && !moments.length) return 'N’importe quand';
+  return (jours.length ? jours.join(', ') : 'tous les jours') + ' · ' + (moments.length ? moments.join(', ') : 'toute la journée');
+}
+
+function attenteDate(iso){
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('fr-CA', { weekday:'short', day:'numeric', month:'long' }).replace('.', '');
+}
+
+function attenteDepuis(iso){
+  const jours = Math.floor((Date.now() - new Date(iso).getTime()) / 86400000);
+  if(jours <= 0) return 'aujourd’hui';
+  if(jours === 1) return 'hier';
+  return 'il y a ' + jours + ' jours';
+}
+
+function renderAttente(){
+  const filtre = document.getElementById('attenteFiltre').value;
+  const enAttente = attenteCache.filter(a => a.statut === 'en_attente');
+  const visibles = enAttente.filter(a => { if(!filtre) return true; const q = attenteQuiPeut(a); return !q || q.includes(filtre); });
+  const finis = attenteCache.filter(a => a.statut !== 'en_attente').sort((a, b) => new Date(b.fini_le) - new Date(a.fini_le));
+  const aujourdHui = jourMontreal(new Date());
+  const ligne = (dt, dd) => '<dt>' + dt + '</dt><dd>' + dd + '</dd>';
+  const carte = (a, rang) => {
+    const fini = a.statut !== 'en_attente';
+    const chiffres = String(a.telephone || '').replace(/\D/g, '');
+    const rdv = !fini && a.client_id ? attenteRdvParClient[a.client_id] : null;
+    const passe = a.avant_le && a.avant_le < aujourdHui;
+    let html = '<div class="att-carte' + (fini ? ' att-fini' : '') + '">' +
+      '<div class="att-haut"><div class="att-nom">' + escapeHtml(a.nom) +
+        (a.client_id ? '' : ' <span class="att-tag">sans fiche</span>') + '</div>' +
+        (fini ? '' : '<span class="att-rang">#' + rang +
+          '<button type="button" class="achats-x att-x" title="Retirer de la liste" aria-label="Retirer ' + escapeHtml(a.nom) + ' de la liste" onclick="finirAttente(' + a.id + ', \'retire\')">&times;</button></span>') + '</div>' +
+      (a.telephone ? '<a class="att-tel" href="tel:' + escapeHtml(chiffres) + '">' + escapeHtml(a.telephone) + '</a>' : '') +
+      '<dl class="att-details">' +
+        (a.service ? ligne('Service', escapeHtml(a.service)) : '') +
+        ligne('Avec', escapeHtml(attenteTexteQui(a))) +
+        ligne('Quand', escapeHtml(attenteTexteQuand(a))) +
+        (a.avant_le ? ligne('Avant le', escapeHtml(attenteDate(a.avant_le)) + (passe && !fini ? ' <span class="att-tag att-tag-rouge">date passée</span>' : '')) : '') +
+        (rdv ? ligne('Déjà prévu', escapeHtml(new Date(rdv.start_at).toLocaleDateString('fr-CA', { weekday:'short', day:'numeric', month:'long' }).replace('.', '') +
+          ' à ' + new Date(rdv.start_at).toLocaleTimeString('fr-CA', { hour:'2-digit', minute:'2-digit' }) + ' avec ' + (rdv.employee_name || '?'))) : '') +
+        (a.note ? ligne('Note', escapeHtml(a.note)) : '') +
+      '</dl>' +
+      '<div class="att-qui-ajout">' + (fini
+        ? (a.statut === 'place' ? 'Placé' : 'Retiré') + ' le ' + escapeHtml(achatsDate(a.fini_le)) + (a.fini_par ? ' par ' + escapeHtml(a.fini_par) : '')
+        : 'Ajouté ' + escapeHtml(attenteDepuis(a.ajoute_le)) + ' (' + escapeHtml(achatsDate(a.ajoute_le)) + ')' + (a.ajoute_par ? ' par ' + escapeHtml(a.ajoute_par) : '')) + '</div>' +
+      '<div class="att-actions">' + (fini
+        ? '<button type="button" onclick="remettreAttente(' + a.id + ')">Remettre dans la liste</button>'
+        : '<button type="button" class="att-placer" onclick="trouverPlaceAttente(' + a.id + ')">Trouver une place</button>' +
+          '<button type="button" onclick="finirAttente(' + a.id + ', \'place\')" title="Le rendez-vous est déjà pris">Placé &#10003;</button>' +
+          '<button type="button" onclick="ouvrirAttenteForm(' + a.id + ')">Modifier</button>') +
+      '</div></div>';
+    return html;
+  };
+  document.getElementById('attenteListe').innerHTML = visibles.length
+    ? visibles.map(a => carte(a, enAttente.indexOf(a) + 1)).join('')
+    : '<div class="att-vide">' + (enAttente.length ? 'Personne en attente que ' + escapeHtml(filtre) + ' peut prendre.' : 'Personne en attente pour l’instant.') + '</div>';
+  document.getElementById('attenteResume').textContent = enAttente.length
+    ? (filtre ? visibles.length + ' sur ' + enAttente.length + ' en attente' : enAttente.length + ' en attente') : '';
+  document.getElementById('attenteFaits').innerHTML = finis.length
+    ? '<h2>Placés ou retirés ces 14 derniers jours</h2><div class="att-liste">' + finis.map(a => carte(a, 0)).join('') + '</div>'
+    : '';
+  const pastille = document.getElementById('attenteCompte');
+  if(pastille) pastille.textContent = enAttente.length ? String(enAttente.length) : '';
+}
+
+/* -- Formulaire -- */
+function puceHTML(groupe, valeur, libelle, on){
+  return '<button type="button" class="att-puce' + (on ? ' on' : '') + '" data-v="' + escapeHtml(valeur) + '" aria-pressed="' + (on ? 'true' : 'false') + '" ' +
+    'onclick="this.classList.toggle(\'on\'); this.setAttribute(\'aria-pressed\', this.classList.contains(\'on\'));">' + escapeHtml(libelle) + '</button>';
+}
+function pucesChoisies(id){
+  return [...document.querySelectorAll('#' + id + ' .att-puce.on')].map(b => b.dataset.v);
+}
+
+function choisirQuiAttente(q){
+  attenteQui = q;
+  majChoixQuiAttente();
+}
+
+function majChoixQuiAttente(){
+  const habituel = document.getElementById('attHabituel').value;
+  if(attenteQui === 'habituel' && !habituel) attenteQui = 'tous';
+  document.querySelectorAll('#attQui .att-puce').forEach(b => {
+    b.classList.toggle('on', b.dataset.qui === attenteQui);
+    b.setAttribute('aria-pressed', b.dataset.qui === attenteQui);
+    if(b.dataset.qui === 'habituel'){
+      b.disabled = !habituel;
+      b.textContent = habituel ? 'Seulement ' + habituel : 'Seulement la personne habituelle';
+    }
+  });
+  document.getElementById('attCoiffeurs').style.display = attenteQui === 'choix' ? 'flex' : 'none';
+}
+
+async function ouvrirAttenteForm(id){
+  const a = id ? attenteCache.find(x => x.id === id) : null;
+  attenteEditId = a ? a.id : null;
+  attenteClientId = a ? a.client_id : null;
+  await Promise.all([attenteChargerEquipe(), attenteChargerServices()]);
+  document.getElementById('attenteFormTitre').textContent = a ? 'Modifier — ' + a.nom : 'Ajouter à la liste d’attente';
+  document.getElementById('attClient').value = a ? a.nom : '';
+  document.getElementById('attClientResults').style.display = 'none';
+  document.getElementById('attClientInfo').textContent = a && a.client_id ? '✓ Fiche client reliée' : '';
+  document.getElementById('attTel').value = a ? (a.telephone || '') : '';
+  document.getElementById('attService').value = a ? (a.service || '') : '';
+  const habituels = attenteEquipe.slice();
+  if(a && a.habituel && !habituels.includes(a.habituel)) habituels.push(a.habituel);
+  document.getElementById('attHabituel').innerHTML = '<option value="">Personne en particulier / nouveau client</option>' +
+    habituels.map(n => '<option>' + escapeHtml(n) + '</option>').join('');
+  document.getElementById('attHabituel').value = a ? (a.habituel || '') : '';
+  document.getElementById('attCoiffeurs').innerHTML = attenteEquipe.map(n => puceHTML('c', n, n, a && (a.coiffeurs || []).includes(n))).join('');
+  document.getElementById('attJours').innerHTML = ATT_JOURS.map(([v, l]) => puceHTML('j', v, l, a && (a.jours || []).includes(v))).join('');
+  document.getElementById('attMoments').innerHTML = ATT_MOMENTS.map(([v, l]) => puceHTML('m', v, l, a && (a.moments || []).includes(v))).join('');
+  document.getElementById('attAvant').value = a ? (a.avant_le || '') : '';
+  document.getElementById('attAvant').min = jourMontreal(new Date());
+  document.getElementById('attNote').value = a ? (a.note || '') : '';
+  document.getElementById('attEtat').textContent = '';
+  attenteQui = a ? a.qui : 'tous';
+  majChoixQuiAttente();
+  document.getElementById('attenteOverlay').classList.add('show');
+  if(!a) setTimeout(() => document.getElementById('attClient').focus(), 60);
+}
+
+function fermerAttenteForm(){
+  document.getElementById('attenteOverlay').classList.remove('show');
+  clearTimeout(attenteRechercheMinuteur);
+}
+
+function chercherClientAttente(){
+  // Le nom a changé à la main : ce n'est plus forcément la fiche choisie.
+  attenteClientId = null;
+  document.getElementById('attClientInfo').textContent = '';
+  clearTimeout(attenteRechercheMinuteur);
+  const q = document.getElementById('attClient').value.trim();
+  const box = document.getElementById('attClientResults');
+  if(q.length < 2){ box.style.display = 'none'; box.innerHTML = ''; return; }
+  attenteRechercheMinuteur = setTimeout(async () => {
+    const { data, error } = await sbClient.rpc('chercher_clients', { q, lim: 12 });
+    if(error){ console.error(error); return; }
+    if(document.getElementById('attClient').value.trim() !== q) return;   // on a continué à taper
+    box.innerHTML = (data || []).map(c => {
+      const nom = ((c.first_name || '') + ' ' + (c.last_name || '')).trim();
+      return '<div class="qa-result" data-id="' + c.id + '" data-nom="' + escapeHtml(nom) + '" data-tel="' + escapeHtml(c.phone || '') + '">' +
+        '<span>' + escapeHtml(nom) + '</span>' + (c.phone ? '<span class="qa-tel">' + escapeHtml(c.phone) + '</span>' : '') + '</div>';
+    }).join('') + '<div class="qa-result qa-new" data-nouveau="1">Garder « ' + escapeHtml(q) + ' » (pas encore de fiche)</div>';
+    box.style.display = '';
+  }, 250);
+}
+
+document.addEventListener('click', async e => {
+  const item = e.target.closest('#attClientResults .qa-result');
+  if(!item) return;
+  const box = document.getElementById('attClientResults');
+  box.style.display = 'none';
+  if(item.dataset.nouveau){ document.getElementById('attTel').focus(); return; }
+  attenteClientId = item.dataset.id;
+  document.getElementById('attClient').value = item.dataset.nom;
+  if(item.dataset.tel && !document.getElementById('attTel').value.trim()) document.getElementById('attTel').value = item.dataset.tel;
+  const info = document.getElementById('attClientInfo');
+  info.textContent = '✓ Fiche client reliée';
+  // La personne avec qui ce client vient le plus souvent, d'après ses dernières factures.
+  const { data } = await sbClient.from('invoices').select('employee_name').eq('client_id', attenteClientId)
+    .eq('status', 'paid').order('issued_at', { ascending:false }).limit(8);
+  const compte = {};
+  (data || []).forEach(f => { if(f.employee_name) compte[f.employee_name] = (compte[f.employee_name] || 0) + 1; });
+  const favori = Object.keys(compte).sort((x, y) => compte[y] - compte[x])[0];
+  if(favori && attenteEquipe.includes(favori)){
+    const sel = document.getElementById('attHabituel');
+    if(!sel.value){ sel.value = favori; majChoixQuiAttente(); }
+    info.textContent = '✓ Fiche client reliée · vient habituellement avec ' + favori + ' (selon ses factures)';
+  }
+});
+
+async function enregistrerAttente(){
+  const etat = document.getElementById('attEtat');
+  etat.textContent = '';
+  const nom = document.getElementById('attClient').value.replace(/\s+/g, ' ').trim();
+  let telephone = document.getElementById('attTel').value.trim();
+  const chiffres = telephone.replace(/\D/g, '').replace(/^1(?=\d{10}$)/, '');
+  const habituel = document.getElementById('attHabituel').value || null;
+  const coiffeurs = pucesChoisies('attCoiffeurs');
+  if(!nom){ etat.textContent = 'Écris le nom du client.'; document.getElementById('attClient').focus(); return; }
+  if(chiffres.length !== 10){ etat.textContent = 'Écris un numéro de téléphone à 10 chiffres, pour pouvoir rejoindre ce client.'; document.getElementById('attTel').focus(); return; }
+  telephone = chiffres.slice(0, 3) + '-' + chiffres.slice(3, 6) + '-' + chiffres.slice(6);
+  if(attenteQui === 'choix' && !coiffeurs.length){ etat.textContent = 'Choisis au moins une personne de l’équipe, ou « N’importe qui ».'; return; }
+  const donnees = {
+    client_id: attenteClientId || null, nom, telephone,
+    service: document.getElementById('attService').value.trim() || null,
+    habituel, qui: attenteQui, coiffeurs: attenteQui === 'choix' ? coiffeurs : [],
+    jours: pucesChoisies('attJours'), moments: pucesChoisies('attMoments'),
+    avant_le: document.getElementById('attAvant').value || null,
+    note: document.getElementById('attNote').value.trim() || null,
+  };
+  const bouton = document.getElementById('attEnregistrer');
+  bouton.disabled = true;
+  const { error } = attenteEditId
+    ? await sbClient.from('liste_attente').update(donnees).eq('id', attenteEditId)
+    : await sbClient.from('liste_attente').insert({ ...donnees, ajoute_par: achatsQui() });
+  bouton.disabled = false;
+  if(error){ etat.textContent = 'Pas enregistré : ' + error.message; return; }
+  fermerAttenteForm();
+  loadAttente();
+}
+
+async function finirAttente(id, statut){
+  const a = attenteCache.find(x => x.id === id);
+  if(!a) return;
+  if(statut === 'retire' && !confirm('Retirer ' + a.nom + ' de la liste d’attente ?')) return;
+  const { error } = await sbClient.from('liste_attente')
+    .update({ statut, fini_le: new Date().toISOString(), fini_par: achatsQui() }).eq('id', id);
+  if(error){ alert('Le changement n’a pas été enregistré : ' + error.message); return; }
+  loadAttente();
+}
+
+async function remettreAttente(id){
+  const { error } = await sbClient.from('liste_attente').update({ statut:'en_attente', fini_le:null, fini_par:null }).eq('id', id);
+  if(error){ alert('Le changement n’a pas été enregistré : ' + error.message); return; }
+  loadAttente();
+}
+
+// Appelé quand le rendez-vous est enregistré depuis « Trouver une place ».
+async function marquerAttentePlacee(id, clientId){
+  const maj = { statut:'place', fini_le: new Date().toISOString(), fini_par: achatsQui() };
+  if(clientId) maj.client_id = clientId;
+  const { error } = await sbClient.from('liste_attente').update(maj).eq('id', id);
+  if(error) console.error('Liste d’attente non mise à jour', error);
+  majCompteAttente();
+}
+
+async function trouverPlaceAttente(id){
+  const a = attenteCache.find(x => x.id === id);
+  if(!a) return;
+  const q = attenteQuiPeut(a);
+  await attenteChargerEquipe();
+  receduleEnAttente = { clientId: a.client_id || null, clientName: a.nom, attenteId: a.id, telephone: a.telephone };
+  await allerPlacerClient(q && q.length === 1 && attenteEquipe.includes(q[0]) ? q[0] : null);
+}
+
+/* ---- Liste d'attente depuis un rendez-vous annulé (15 déc. 2026) ----
+   Dans la fenêtre d'un rendez-vous annulé encore à venir, le bouton « Liste d'attente » montre
+   les clients qui pourraient prendre cette place : d'abord ceux à qui tout convient (personne,
+   jour, moment, date limite), puis ceux qui pourraient aller avec cette personne mais avaient
+   indiqué d'autres disponibilités. « Placer ici » ouvre un nouveau rendez-vous à la même heure,
+   avec le client déjà choisi ; l'enregistrer le retire de la liste (même chemin que
+   « Trouver une place »). */
+var attentePlaceRdv = null;
+var attentePlaceListe = [];
+
+function attenteMomentDe(d){
+  const h = d.getHours();
+  return h < 12 ? 'matin' : (h < 17 ? 'apres-midi' : 'soir');
+}
+
+function attenteQuandCourt(d){
+  return d.toLocaleDateString('fr-CA', { weekday:'long', day:'numeric', month:'long' }) + ' à ' +
+    d.toLocaleTimeString('fr-CA', { hour:'2-digit', minute:'2-digit' });
+}
+
+// null = cette personne ne peut pas prendre la place ; sinon la liste de ce qui ne colle pas.
+function attenteEcartsPour(a, employe, debut, rdvExistant){
+  const q = attenteQuiPeut(a);
+  if(q && !q.includes(employe)) return null;
+  const ecarts = [];
+  const jour = WEEKDAY_LABELS_SHORT[debut.getDay()];
+  if((a.jours || []).length && !a.jours.includes(jour))
+    ecarts.push('Préférait ' + ATT_JOURS.filter(x => a.jours.includes(x[0])).map(x => x[1].toLowerCase() + '.').join(', '));
+  if((a.moments || []).length && !a.moments.includes(attenteMomentDe(debut)))
+    ecarts.push('Préférait ' + ATT_MOMENTS.filter(x => a.moments.includes(x[0])).map(x => x[1].toLowerCase()).join(' ou '));
+  if(a.avant_le && horDateISO(debut) > a.avant_le)
+    ecarts.push('Voulait une place avant le ' + attenteDate(a.avant_le));
+  if(rdvExistant && new Date(rdvExistant.start_at) <= debut)
+    ecarts.push('A déjà un rendez-vous plus tôt (' + attenteQuandCourt(new Date(rdvExistant.start_at)) + ')');
+  return ecarts;
+}
+
+async function attenteCandidatsPour(rdv){
+  const { data, error } = await sbClient.from('liste_attente').select('*').eq('statut', 'en_attente')
+    .order('ajoute_le', { ascending:true }).order('id');
+  if(error) throw error;
+  const tous = data || [];
+  const debut = new Date(rdv.start_at);
+  const ids = [...new Set(tous.filter(a => a.client_id).map(a => a.client_id))];
+  const prochains = {};
+  if(ids.length){
+    const { data: r } = await sbClient.from('appointments').select('id, client_id, start_at, employee_name, client_status')
+      .in('client_id', ids).gte('start_at', new Date().toISOString()).order('start_at');
+    (r || []).forEach(x => { if(x.client_status !== 'cancelled' && !prochains[x.client_id]) prochains[x.client_id] = x; });
+  }
+  const candidats = [];
+  tous.forEach((a, i) => {
+    if(a.client_id && a.client_id === rdv.client_id) return;      // c'est le client qui vient d'annuler
+    const rdvExistant = a.client_id ? prochains[a.client_id] : null;
+    const ecarts = attenteEcartsPour(a, rdv.employee_name, debut, rdvExistant);
+    if(ecarts) candidats.push({ a, rang: i + 1, ecarts, rdvExistant });
+  });
+  return { candidats, total: tous.length };
+}
+
+async function majBoutonAttentePlace(rdv){
+  const btn = document.getElementById('qaAttenteBtn');
+  const info = document.getElementById('qaAttenteInfo');
+  btn.style.display = 'none';
+  info.textContent = '';
+  if(!rdv || rdv.client_status !== 'cancelled' || !rdv.start_at || new Date(rdv.start_at) < new Date()) return;
+  btn.style.display = 'flex';
+  info.textContent = 'Recherche…';
+  try{
+    const { candidats, total } = await attenteCandidatsPour(rdv);
+    if(qaEditingApptRaw !== rdv) return;                           // une autre fenêtre a été ouverte entre-temps
+    const bons = candidats.filter(c => !c.ecarts.length).length;
+    info.textContent = !total ? 'La liste est vide pour l’instant'
+      : !candidats.length ? 'Personne dans la liste ne peut aller avec ' + rdv.employee_name
+      : bons ? bons + (bons > 1 ? ' clients pourraient' : ' client pourrait') + ' prendre cette place' +
+          (candidats.length > bons ? ' (+ ' + (candidats.length - bons) + ' autre' + (candidats.length - bons > 1 ? 's' : '') + ' à voir)' : '')
+      : candidats.length + (candidats.length > 1 ? ' clients pourraient' : ' client pourrait') + ' aller avec ' + rdv.employee_name + ' (autres disponibilités)';
+  } catch(e){
+    console.error(e);
+    if(qaEditingApptRaw === rdv) info.textContent = '';
+  }
+}
+
+async function ouvrirAttentePlace(){
+  const rdv = qaEditingApptRaw;
+  if(!rdv) return;
+  attentePlaceRdv = rdv;
+  const debut = new Date(rdv.start_at);
+  const qui = document.getElementById('qaClientSearch').value.trim();
+  const duree = rdv.duration_minutes || 30;
+  document.getElementById('apSousTitre').textContent = 'Avec ' + rdv.employee_name + ' · ' + attenteQuandCourt(debut) +
+    ' · ' + (duree >= 60 ? Math.floor(duree / 60) + ' h' + (duree % 60 ? ' ' + String(duree % 60).padStart(2, '0') : '') : duree + ' min') +
+    (qui ? ' · annulé par ' + qui : '');
+  const zone = document.getElementById('apListe');
+  zone.innerHTML = '<div class="sig-vide">Chargement…</div>';
+  document.getElementById('attentePlaceOverlay').classList.add('show');
+  let res;
+  try{ res = await attenteCandidatsPour(rdv); }
+  catch(e){ console.error(e); zone.innerHTML = '<div class="att-vide">La liste n’a pas pu être chargée. Vérifie la connexion Internet.</div>'; return; }
+  attentePlaceListe = res.candidats.map(c => c.a);
+  const bons = res.candidats.filter(c => !c.ecarts.length);
+  const autres = res.candidats.filter(c => c.ecarts.length);
+  const ligne = (dt, dd) => '<dt>' + dt + '</dt><dd>' + dd + '</dd>';
+  const carte = c => {
+    const a = c.a;
+    const chiffres = String(a.telephone || '').replace(/\D/g, '');
+    const devance = c.rdvExistant && new Date(c.rdvExistant.start_at) > debut;
+    return '<div class="att-carte">' +
+      '<div class="att-haut"><div class="att-nom">' + escapeHtml(a.nom) +
+        (a.client_id ? '' : ' <span class="att-tag">sans fiche</span>') + '</div>' +
+        '<span class="att-rang" title="Rang dans la liste d’attente">#' + c.rang + '</span></div>' +
+      (a.telephone ? '<a class="att-tel" href="tel:' + escapeHtml(chiffres) + '">' + escapeHtml(a.telephone) + '</a>' : '') +
+      '<dl class="att-details">' +
+        (a.service ? ligne('Service', escapeHtml(a.service)) : '') +
+        ligne('Avec', escapeHtml(attenteTexteQui(a))) +
+        ligne('Quand', escapeHtml(attenteTexteQuand(a))) +
+        (a.note ? ligne('Note', escapeHtml(a.note)) : '') +
+      '</dl>' +
+      (c.ecarts.length ? '<div class="ap-ecarts">' + c.ecarts.map(escapeHtml).join('<br>') + '</div>' : '') +
+      (devance ? '<div class="ap-plus">Devancerait son rendez-vous du ' + escapeHtml(attenteQuandCourt(new Date(c.rdvExistant.start_at))) +
+        ' avec ' + escapeHtml(c.rdvExistant.employee_name || '?') + ' : pense à annuler l’ancien.</div>' : '') +
+      '<div class="att-qui-ajout">Ajouté ' + escapeHtml(attenteDepuis(a.ajoute_le)) + (a.ajoute_par ? ' par ' + escapeHtml(a.ajoute_par) : '') + '</div>' +
+      '<div class="att-actions"><button type="button" class="att-placer" onclick="placerAttenteIci(' + a.id + ')">Placer ici</button></div>' +
+    '</div>';
+  };
+  let html = '';
+  if(bons.length) html += '<h4 class="ap-groupe">Tout leur convient</h4><div class="att-liste">' + bons.map(carte).join('') + '</div>';
+  if(autres.length) html += '<h4 class="ap-groupe">' + (bons.length ? 'Pourraient aussi' : 'Pourraient') + ' aller avec ' + escapeHtml(rdv.employee_name) +
+    ', mais avaient indiqué autre chose</h4><div class="att-liste">' + autres.map(carte).join('') + '</div>';
+  if(!html) html = '<div class="att-vide">' + (res.total
+    ? 'Personne dans la liste d’attente ne peut aller avec ' + escapeHtml(rdv.employee_name) + '.'
+    : 'Personne en attente pour l’instant.') + '</div>';
+  zone.innerHTML = html;
+}
+
+function fermerAttentePlace(){
+  document.getElementById('attentePlaceOverlay').classList.remove('show');
+}
+
+async function placerAttenteIci(id){
+  const a = attentePlaceListe.find(x => x.id === id);
+  const rdv = attentePlaceRdv;
+  if(!a || !rdv) return;
+  const debut = new Date(rdv.start_at);
+  fermerAttentePlace();
+  closeQuickAddModal();
+  receduleEnAttente = { clientId: a.client_id || null, clientName: a.nom, attenteId: a.id, telephone: a.telephone };
+  await openQuickAdd(rdv.employee_name, String(debut.getHours()).padStart(2, '0') + ':' + String(debut.getMinutes()).padStart(2, '0'), debut);
+  qaSetDurationMinutes(rdv.duration_minutes || 30);
+  if(a.service) document.getElementById('qaNote').value = a.service;
+  majBandeRecedule();
 }
 
 /* ---- Réservation en ligne (14 déc. 2026) ----
@@ -12647,6 +13461,7 @@ async function openQuickAdd(employeeName, timeStr, dateOverride){
   document.getElementById('qaFacturerBtn').style.display = 'none';
   document.getElementById('qaDeplacerBtn').style.display = 'none';
   document.getElementById('qaHistoriqueBtn').style.display = 'none';
+  document.getElementById('qaAttenteBtn').style.display = 'none';
   fillEmployeeSelect('qaEmployeeName', await loadBookableEmployeeNames());
   document.getElementById('qaEmployeeName').value = employeeName;
   document.getElementById('qaDate').value = horDateISO(dateOverride || currentViewDate);
@@ -13234,6 +14049,7 @@ async function openEditAppointment(a, knownClientId){
   document.getElementById('qaFacturerBtn').style.display = alreadyInvoiced ? 'none' : 'flex';
   document.getElementById('qaDeplacerBtn').style.display = 'flex';
   document.getElementById('qaHistoriqueBtn').style.display = a.id ? 'flex' : 'none';
+  majBoutonAttentePlace(a);   // rendez-vous annulé à venir : qui, dans la liste d'attente, peut prendre la place
   // Inclut aussi l'employée du rendez-vous même si elle a été désactivée/retirée de l'Équipe
   // depuis — sinon un vieux rendez-vous perdrait aussi sa présélection en édition.
   const editEmpNames = await loadBookableEmployeeNames();
@@ -13695,13 +14511,14 @@ async function saveQuickAdd(){
   const dayStart = new Date(date+'T00:00:00');
   const dayEnd = new Date(date+'T23:59:59');
   const { data: dayAppts, error: overlapErr } = await sbClient.from('appointments')
-    .select('id, start_at, duration_minutes, db_allowed, db_after_min, db_for_min')
+    .select('id, start_at, duration_minutes, db_allowed, db_after_min, db_for_min, client_status')
     .eq('employee_name', employeeName)
     .gte('start_at', dayStart.toISOString())
     .lte('start_at', dayEnd.toISOString());
   if(overlapErr) console.error(overlapErr);
   const hasOverlap = (dayAppts||[]).some(a=>{
     if(qaEditingAppointmentId && a.id === qaEditingAppointmentId) return false;
+    if(a.client_status === 'cancelled') return false;   // annulé : la plage est libre (15 déc. 2026)
     const aStart = new Date(a.start_at);
     const aEnd = new Date(aStart.getTime() + (a.duration_minutes||30)*60000);
     const overlaps = startAt < aEnd && endAt > aStart;
@@ -13733,7 +14550,7 @@ async function saveQuickAdd(){
     if(existingId){
       clientId = existingId;
     } else {
-      const cree = await creerClientAvecFiche(clientName);
+      const cree = await creerClientAvecFiche(clientName, receduleEnAttente && receduleEnAttente.attenteId ? receduleEnAttente.telephone : null);
       if(!cree) return;                 // fiche non créée : le rendez-vous n'est pas enregistré
       clientId = cree.id;
       qaSelectedClientId = cree.id;
@@ -13760,7 +14577,15 @@ async function saveQuickAdd(){
   }
   if(error){ alert('Erreur : ' + error.message); return; }
   if(!qaEditingAppointmentId) sendAppointmentConfirmationSms(newAppt && newAppt.id);
-  if(!qaEditingAppointmentId && receduleEnAttente && receduleEnAttente.clientId === qaSelectedClientId) annulerRecedule();
+  if(!qaEditingAppointmentId && receduleEnAttente){
+    const r = receduleEnAttente;
+    // Venu de la liste d'attente sans fiche : on reconnaît le client à son nom.
+    const memeClient = r.clientId ? r.clientId === qaSelectedClientId : texteSimple(clientName) === texteSimple(r.clientName || '');
+    if(memeClient){
+      if(r.attenteId) await marquerAttentePlacee(r.attenteId, clientId);
+      annulerRecedule();
+    }
+  }
   // Ce rendez-vous a été cédulé depuis une plage d'exception (bouton « Céduler un rendez-vous » sur
   // le bloc orange) : la plage a rempli son rôle, elle se transforme en vrai rendez-vous — on la
   // retire donc pour ne pas laisser un bloc orange en double par-dessus le rendez-vous maintenant
