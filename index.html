@@ -483,6 +483,40 @@
   .facture-main{ flex:1; display:flex; flex-direction:column; }
   .facture-date{ text-align:center; font-weight:600; font-size:19px; padding:22px 0; border-bottom:1px solid var(--line); font-family:'Josefin Sans'; }
   .facture-date .t{ font-size:15px; color:var(--ink-soft); font-weight:400; }
+  /* Anciennes factures du client, ouvertes depuis la facture en cours (15 déc. 2026) : pour revoir
+     ce qu'on a facturé la dernière fois avant de faire la nouvelle. Panneau à droite, la facture
+     reste derrière. */
+  .fact-hist-btn{ display:none; margin:10px auto 0; align-items:center; gap:8px; background:#fff; border:1px solid var(--line); color:var(--teal-dk); border-radius:999px; padding:7px 16px; font-family:'Josefin Sans'; font-size:12.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; cursor:pointer; }
+  .fact-hist-btn.show{ display:inline-flex; }
+  .fact-hist-btn:hover{ border-color:var(--teal); background:rgba(39,101,108,.06); }
+  .fact-hist-btn:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
+  .fact-hist-btn .nb{ background:var(--teal); color:#fff; border-radius:999px; padding:1px 8px; font-size:11px; letter-spacing:0; }
+  #factClientLabel.cliquable{ cursor:pointer; text-decoration:underline; text-decoration-color:rgba(239,230,224,.45); text-underline-offset:3px; }
+  .fact-hist-overlay{ display:none; position:fixed; inset:0; background:rgba(20,36,38,.32); z-index:190; justify-content:flex-end; }
+  .fact-hist-overlay.show{ display:flex; }
+  .fact-hist{ width:min(460px, 100%); height:100%; background:var(--paper2); box-shadow:-18px 0 50px rgba(20,36,38,.22); display:flex; flex-direction:column; animation:factHistEntre .22s ease-out; }
+  @keyframes factHistEntre{ from{ transform:translateX(40px); opacity:0; } to{ transform:none; opacity:1; } }
+  @media (prefers-reduced-motion: reduce){ .fact-hist{ animation:none; } }
+  .fact-hist-tete{ display:flex; align-items:flex-start; justify-content:space-between; gap:12px; padding:22px 22px 14px; border-bottom:1px solid var(--line); background:#fff; }
+  .fact-hist-tete small{ display:block; font-family:'Josefin Sans'; font-size:11px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ocre); }
+  .fact-hist-tete h3{ margin:4px 0 0; font-family:'Playfair Display'; font-size:21px; color:var(--ink); text-wrap:balance; }
+  .fact-hist-fermer{ border:none; background:none; font-size:26px; line-height:1; color:var(--ink-soft); cursor:pointer; padding:0 4px; }
+  .fact-hist-corps{ overflow-y:auto; padding:14px 18px 28px; flex:1; }
+  .fact-hist-corps .fac-resume{ margin-bottom:14px; }
+  .fh-visite{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px 14px; margin-bottom:10px; }
+  .fh-visite-tete{ display:flex; align-items:baseline; justify-content:space-between; gap:10px; }
+  .fh-date{ font-family:'Poppins'; font-weight:600; font-size:14px; color:var(--ink); }
+  .fh-date span{ font-weight:400; color:var(--ink-soft); }
+  .fh-total{ font-family:'Playfair Display'; font-weight:600; font-size:16px; color:var(--teal-dk); font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .fh-lignes{ margin:8px 0 0; padding:0; list-style:none; }
+  .fh-lignes li{ display:flex; justify-content:space-between; gap:10px; padding:3px 0; font-family:'Poppins'; font-size:13px; color:var(--ink); border-top:1px dotted var(--line); }
+  .fh-lignes li:first-child{ border-top:none; }
+  .fh-lignes li.produit{ color:var(--ink-soft); }
+  .fh-lignes li .px{ font-variant-numeric:tabular-nums; white-space:nowrap; }
+  .fh-lignes li .px s{ color:var(--ink-soft); margin-right:5px; font-size:11.5px; }
+  .fh-par{ font-family:'Josefin Sans'; font-size:10.5px; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); margin-left:6px; }
+  .fh-voir{ margin-top:8px; border:none; background:none; padding:0; color:var(--teal-dk); font-family:'Josefin Sans'; font-size:11.5px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; cursor:pointer; text-decoration:underline; text-underline-offset:3px; }
+  .fh-plus{ display:block; width:100%; margin-top:6px; padding:10px; border:1px dashed var(--line); border-radius:10px; background:none; color:var(--teal-dk); font-family:'Josefin Sans'; font-size:12px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; cursor:pointer; }
   .select-client{ margin:26px 30px 0; background:var(--ocre); color:#fff; border:none; padding:16px 26px; border-radius:11px; font-weight:600; font-size:17px; display:inline-flex; align-items:center; gap:10px; font-family:'Josefin Sans'; }
   .empty-invoice{ flex:1; display:flex; align-items:center; justify-content:center; text-align:center; color:#b9aca4; font-family:'Playfair Display'; font-style:italic; font-size:27px; padding:40px 0; }
   .totals{ border-top:2px solid var(--line); padding:22px 30px; }
@@ -526,6 +560,31 @@
   .fli-discount-tag{ width:24px; height:24px; border-radius:7px; border:1px solid var(--line); background:#fff; color:var(--ink-soft); display:flex; align-items:center; justify-content:center; cursor:pointer; padding:0; flex-shrink:0; }
   .fli-discount-tag:hover{ border-color:var(--ocre); color:var(--ocre); }
   .fli-discount-tag.active{ background:var(--ocre); border-color:var(--ocre); color:#fff; }
+  /* Prix au choix (15 déc. 2026) : « Coupe », « Coupe & Mise en plis » et « Mise en plis » ont
+     plusieurs prix ; la coiffeuse touche le bon selon le temps et la complexité. Tant qu'aucun
+     prix n'est choisi, la ligne est teintée et le paiement est bloqué. */
+  .fact-line-item.a-choisir{ background:rgba(181,115,26,.08); border-radius:12px; padding:12px 12px; margin:4px -12px; border-bottom-color:transparent; }
+  .fli-choix-titre{ font-family:'Josefin Sans'; font-size:10.5px; font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--ocre); margin:9px 0 6px; }
+  .fli-choix-rangee{ display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .fact-line-item.a-choisir .fli-choix-rangee{ margin-top:0; }
+  .fli-choix{ border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:999px; padding:5px 12px; font-family:'Playfair Display'; font-weight:600; font-size:14px; font-variant-numeric:tabular-nums; cursor:pointer; transition:background .15s, border-color .15s, color .15s, transform .1s; }
+  .fli-choix:hover{ border-color:var(--teal); color:var(--teal-dk); }
+  .fli-choix:active{ transform:scale(.96); }
+  .fli-choix:focus-visible{ outline:2px solid var(--teal); outline-offset:2px; }
+  .fli-choix.on{ background:var(--teal); border-color:var(--teal); color:#fff; }
+  .fact-line-item.a-choisir .fli-choix{ border-color:rgba(181,115,26,.45); }
+  .fli-prix-attente{ font-family:'Josefin Sans'; font-size:11px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ocre); white-space:nowrap; }
+  .fli-prix-libre{ display:inline-flex; align-items:center; gap:6px; margin-top:8px; font-family:'Josefin Sans'; font-size:11px; letter-spacing:.04em; text-transform:uppercase; color:var(--ocre); font-weight:700; }
+  .fli-prix-libre input{ width:84px; padding:5px 8px; border:1px solid rgba(181,115,26,.45); border-radius:8px; font-family:'Poppins'; font-size:14px; color:var(--ink); background:#fff; text-align:right; }
+  .fli-prix-libre input:focus{ outline:none; border-color:var(--teal-dk); box-shadow:0 0 0 2px rgba(39,101,108,.15); }
+  @media (prefers-reduced-motion: reduce){ .fli-choix{ transition:none; } .fli-choix:active{ transform:none; } }
+  /* Services retirés de la liste (archivés) : cachés partout, sauf dans Zone Config > Services. */
+  .sed-retires{ margin-top:34px; padding-top:18px; border-top:1px dashed var(--line); }
+  .sed-retires summary{ cursor:pointer; font-family:'Josefin Sans'; font-size:12px; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--ink-soft); }
+  .sed-retire-ligne{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:9px 2px; border-bottom:1px solid var(--line); font-family:'Poppins'; font-size:14px; color:var(--ink-soft); }
+  .sed-retire-ligne button{ border:1px solid var(--line); background:#fff; color:var(--teal-dk); border-radius:8px; padding:5px 10px; font-family:'Josefin Sans'; font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:.03em; cursor:pointer; }
+  .sed-retire-ligne button:hover{ background:var(--teal); color:#fff; border-color:var(--teal); }
+  .price-in.multi{ width:100%; min-width:150px; }
   /* Ligne de facture « spéciale » une fois un rabais appliqué : fond teinté, badge -X%, prix d'origine barré. */
   .fact-line-item.has-discount{ background:rgba(185,138,61,.10); border-radius:10px; }
   .fli-discount-badge{ background:var(--ocre); color:#fff; font-family:'Josefin Sans'; font-size:10px; font-weight:700; padding:2px 6px; border-radius:999px; white-space:nowrap; }
@@ -2198,7 +2257,7 @@
     <div class="page-head"><h1>Nouvelle facture</h1></div>
     <div class="facture-wrap">
       <div class="facture-side">
-        <div class="mini"><img data-imgref="g2"><p id="factClientLabel">Sélectionne d'abord ton client.</p></div>
+        <div class="mini"><img data-imgref="g2"><p id="factClientLabel" onclick="if(factSelectedClientId) ouvrirHistoriqueFacture()">Sélectionne d'abord ton client.</p></div>
         <div id="factEmpList"></div>
       </div>
       <div class="facture-main card">
@@ -2209,6 +2268,7 @@
             <input id="factClientSearch" type="text" placeholder="Chercher ou taper un nom..." autocomplete="off" oninput="onFactClientInput()">
             <div id="factClientResults" class="qa-results"></div>
           </div>
+          <div><button type="button" class="fact-hist-btn" id="factHistBtn" onclick="ouvrirHistoriqueFacture()">&#129534; Ses anciennes factures <span class="nb" id="factHistNb"></span></button></div>
         </div>
         <div class="fact-add-tabs">
           <button type="button" class="fact-add-tab" onclick="openFactureServicePicker(factActiveEmployeeName)">&#10011; Ajouter un service</button>
@@ -2477,6 +2537,16 @@
 </div>
 
 <!-- ---- Facturation : aperçu / reçu ---- -->
+<div class="fact-hist-overlay" id="factHistOverlay" onclick="if(event.target===this) fermerHistoriqueFacture()">
+  <aside class="fact-hist" role="dialog" aria-modal="true" aria-labelledby="factHistNom">
+    <div class="fact-hist-tete">
+      <div><small>Anciennes factures</small><h3 id="factHistNom"></h3></div>
+      <button type="button" class="fact-hist-fermer" onclick="fermerHistoriqueFacture()" aria-label="Fermer">&times;</button>
+    </div>
+    <div class="fact-hist-corps" id="factHistCorps"></div>
+  </aside>
+</div>
+
 <div class="modal-overlay" id="factApercuOverlay">
   <div class="modal-card receipt-card">
     <button type="button" class="db-slot-close" onclick="closeFactureApercu()" aria-label="Fermer">&times;</button>
@@ -3724,7 +3794,7 @@ async function loadPrixList(){
   }
   let html = '';
   cats.forEach(cat => {
-    const catServices = svcs.filter(s => s.category_id === cat.id).sort((a,b)=>a.sort_order-b.sort_order);
+    const catServices = svcs.filter(s => s.category_id === cat.id && serviceActif(s)).sort((a,b)=>a.sort_order-b.sort_order);
     if(catServices.length === 0) return;
     html += '<div class="prix-cat">'+escapeHtml(cat.name)+'</div>';
     // Plus de colonnes par niveau (demandé par Martin, 17 sept. 2026) : un seul montant,
@@ -3774,9 +3844,9 @@ async function loadServicesEdit(){
 
 function renderServicesEdit(){
   const container = document.getElementById('servicesEditContainer');
-  let html = '<p style="color:var(--ink-soft); font-size:14.5px; margin:-8px 0 22px;">Tout se gère ici : ajoute ou supprime des catégories et des services, corrige les noms, les prix et les durées. Glisse une poignée (☰) pour changer l’ordre. Une correction s’enregistre dès que tu quittes la case. Les factures déjà émises gardent l’ancien nom et l’ancien prix — et un service déjà facturé ne peut pas être supprimé.</p>';
+  let html = '<p style="color:var(--ink-soft); font-size:14.5px; margin:-8px 0 22px;">Tout se gère ici : ajoute ou supprime des catégories et des services, corrige les noms, les prix et les durées. Glisse une poignée (☰) pour changer l’ordre. Une correction s’enregistre dès que tu quittes la case. Les factures déjà émises gardent l’ancien nom et l’ancien prix. Un service déjà facturé ne peut pas être supprimé : le × le retire plutôt de la liste (on peut le remettre en bas de la page). <strong>Prix au choix :</strong> écris plusieurs prix séparés par une barre (ex. 41,95 / 49,95 / 61,95) — on choisira le bon à la facture. Une case de prix vide = prix tapé à la facture.</p>';
   sedCats.forEach(cat => {
-    const catServices = sedSvcs.filter(s => s.category_id === cat.id);
+    const catServices = sedSvcs.filter(s => s.category_id === cat.id && serviceActif(s));
     // Contrairement à l'écran de consultation, on affiche AUSSI les catégories vides : sans ça,
     // une catégorie qu'on vient de créer serait invisible et on ne pourrait jamais lui ajouter
     // son premier service.
@@ -3804,7 +3874,7 @@ function renderServicesEdit(){
         TIER_ORDER.forEach(tierLabel => {
           const t = svcTiers.find(x => x.tier_label === tierLabel);
           html += '<td><div class="tier-edit" data-service-id="'+svc.id+'" data-tier-label="'+escapeHtml(tierLabel)+'" data-tier-id="'+(t?t.id:'')+'">' +
-            '<input class="price-in" type="number" step="0.01" placeholder="$" value="'+(t && t.price!==null ? t.price : '')+'" onchange="enregistrerTierDepuisChamp(this)">' +
+            '<input class="price-in'+(t && Array.isArray(t.prix_choix) && t.prix_choix.length > 1 ? ' multi' : '')+'" type="text" inputmode="decimal" placeholder="$" title="Un prix, ou plusieurs séparés par / pour un prix au choix" value="'+escapeHtml(sedTexteDesPrix(t))+'" onchange="enregistrerTierDepuisChamp(this)">' +
             '<input class="dur-in" type="number" step="5" placeholder="min" value="'+(t && t.duration_minutes!==null ? t.duration_minutes : '')+'" onchange="enregistrerTierDepuisChamp(this)">' +
             '<button class="save-btn" onclick="saveTierEdit(this)">Enreg.</button>' +
           '</div></td>';
@@ -3815,7 +3885,49 @@ function renderServicesEdit(){
     }
     html += '<div class="ajout-service"><button type="button" onclick="ajouterServiceDansCategorie(\''+cat.id+'\')">+ Ajouter un service dans « '+escapeHtml(cat.name)+' »</button></div>';
   });
+  const retires = sedSvcs.filter(s => !serviceActif(s));
+  if(retires.length){
+    html += '<details class="sed-retires"><summary>Services retirés de la liste ('+retires.length+')</summary>' +
+      '<p style="color:var(--ink-soft); font-size:13.5px; margin:10px 0 6px;">Ils ne sont plus proposés aux rendez-vous ni à la facture. Les anciennes factures gardent leur nom.</p>' +
+      retires.map(s => {
+        const cat = sedCats.find(c => c.id === s.category_id);
+        return '<div class="sed-retire-ligne"><span>'+escapeHtml(s.name)+(cat ? ' <small>· '+escapeHtml(cat.name)+'</small>' : '')+'</span>' +
+          '<button type="button" onclick="basculerArchiveService(\''+s.id+'\', false)">Remettre dans la liste</button></div>';
+      }).join('') + '</details>';
+  }
   container.innerHTML = html || '<div class="list-msg">Aucune catégorie pour l\'instant. Commence par en ajouter une.</div>';
+}
+
+// Le texte de la case Prix : « 41,95 » ou, pour un prix au choix, « 41,95 / 49,95 / 61,95 ».
+function sedTexteDesPrix(t){
+  if(!t) return '';
+  const fr = n => String(Number(n).toFixed(2)).replace('.', ',');
+  if(Array.isArray(t.prix_choix) && t.prix_choix.length > 1) return t.prix_choix.map(fr).join(' / ');
+  return t.price !== null && t.price !== undefined ? fr(t.price) : '';
+}
+
+// Lit la case Prix : un seul prix, plusieurs (séparés par / ou ;), ou vide. Null = texte illisible.
+function sedLirePrix(texte){
+  const morceaux = String(texte || '').split(/[\/;|·]+/).map(x => x.replace(/\s|\$/g, '').replace(',', '.')).filter(Boolean);
+  if(!morceaux.length) return { price: null, prix_choix: null };
+  const nombres = morceaux.map(Number);
+  if(nombres.some(n => isNaN(n) || n < 0)) return null;
+  const tries = [...new Set(nombres.map(n => Math.round(n * 100) / 100))].sort((a,b) => a-b);
+  return { price: tries[0], prix_choix: tries.length > 1 ? tries : null };
+}
+
+// Retire un service de la liste (archive) ou l'y remet.
+async function basculerArchiveService(serviceId, archiver){
+  const { error } = await sbClient.from('services').update({ archive: archiver }).eq('id', serviceId);
+  if(error){ alert('Erreur : ' + error.message); return; }
+  viderCachesDeNoms();
+  servicesOffertsParNom = null;
+  servCategoriesCache = null;
+  qaServicesLoaded = false;
+  factServicesLoaded = false;
+  const prixContainer = document.getElementById('prixContainer');
+  if(prixContainer) prixContainer.dataset.loaded = '';
+  loadServicesEdit();
 }
 
 /* ---------- Glisser-déposer : ordre des catégories et des services ---------- */
@@ -3990,7 +4102,14 @@ async function supprimerServiceDuCatalogue(serviceId){
   const nom = (svc && svc[0] && svc[0].name) || 'ce service';
   if(!confirm('Supprimer « ' + nom + ' » ?\n\nSes prix par niveau seront supprimés aussi. Les rendez-vous et factures déjà enregistrés gardent le nom du service tel qu’il était.')) return;
   const { error } = await sbClient.from('services').delete().eq('id', serviceId);
-  if(error){ alert(messageDeSuppression(error)); return; }
+  if(error){
+    // Déjà facturé ou sur des rendez-vous : on ne peut pas l'effacer, mais on peut le retirer de la liste.
+    if(error.code === '23503'){
+      if(confirm('« ' + nom + ' » a déjà été facturé ou réservé : il ne peut pas être effacé.\n\nLe retirer de la liste ? Il ne sera plus proposé aux rendez-vous ni à la facture, et tu pourras le remettre au besoin (en bas de cette page).')) basculerArchiveService(serviceId, true);
+      return;
+    }
+    alert(messageDeSuppression(error)); return;
+  }
   viderCachesDeNoms();
   servicesOffertsParNom = null;
   loadServicesEdit();
@@ -4075,10 +4194,12 @@ async function saveTierEdit(btn){
   const serviceId = cell.dataset.serviceId;
   const tierLabel = cell.dataset.tierLabel;
   const tierId = cell.dataset.tierId;
-  const priceVal = cell.querySelector('.price-in').value;
+  const prixLus = sedLirePrix(cell.querySelector('.price-in').value);
+  if(!prixLus){ alert('Prix illisible. Écris un prix (ex. 41,95) ou plusieurs séparés par / (ex. 41,95 / 49,95).'); return; }
   const durVal = cell.querySelector('.dur-in').value;
   const payload = {
-    price: priceVal === '' ? null : parseFloat(priceVal),
+    price: prixLus.price,
+    prix_choix: prixLus.prix_choix,
     duration_minutes: durVal === '' ? null : parseInt(durVal, 10)
   };
   btn.textContent = '...';
@@ -4097,6 +4218,14 @@ async function saveTierEdit(btn){
     btn.textContent = 'Enreg.';
     return;
   }
+  const champPrix = cell.querySelector('.price-in');
+  champPrix.value = sedTexteDesPrix(payload);
+  champPrix.classList.toggle('multi', !!payload.prix_choix);
+  const tLocal = sedTiers.find(x => x.id === cell.dataset.tierId);
+  if(tLocal) Object.assign(tLocal, payload);
+  qaServicesLoaded = false;
+  factServicesLoaded = false;
+  servCategoriesCache = null;
   btn.textContent = 'Enregistré';
   btn.classList.add('saved');
   setTimeout(() => { btn.textContent = 'Enreg.'; btn.classList.remove('saved'); }, 1500);
@@ -4453,21 +4582,26 @@ let servCategoriesCache = null;  // toutes les catégories du salon
 let servServicesTous = null;     // tous les services, avec leur category_id
 let servNiveauxParService = {};  // les niveaux où chaque service a un VRAI prix
 let servDefautParService = {};   // prix et temps du Niveau 3, proposés par défaut
+let servTiersParService = {};    // service_id -> niveau -> { price, duration, choix }
 let servTarifs = null;           // Map service_id -> { price, duration } en cours d'édition
 
 async function chargerCategoriesDuSalon(){
   if(servCategoriesCache) return;
   const [{ data: cats, error: e1 }, { data: svcs, error: e2 }, { data: tiers, error: e3 }] = await Promise.all([
     sbClient.from('service_categories').select('id, name').order('sort_order'),
-    sbClient.from('services').select('id, category_id, name, sort_order'),
-    sbClient.from('service_tiers').select('service_id, tier_label, price, duration_minutes')
+    sbClient.from('services').select('id, category_id, name, sort_order, archive'),
+    sbClient.from('service_tiers').select('service_id, tier_label, price, duration_minutes, prix_choix')
   ]);
   if(e1 || e2 || e3){ console.error(e1||e2||e3); return; }
   servCategoriesCache = cats || [];
   // Prix et temps proposés par défaut pour une personne : ceux du Niveau 3 (choix de Martin).
   servDefautParService = {};
+  servTiersParService = {};
   (tiers||[]).forEach(t => {
-    if(t.tier_label === NIVEAU_PAR_DEFAUT) servDefautParService[t.service_id] = { price: t.price != null ? Number(t.price) : null, duration: t.duration_minutes };
+    const v = { price: t.price != null ? Number(t.price) : null, duration: t.duration_minutes,
+                choix: Array.isArray(t.prix_choix) && t.prix_choix.length > 1 ? t.prix_choix.map(Number) : null };
+    if(t.tier_label === NIVEAU_PAR_DEFAUT) servDefautParService[t.service_id] = v;
+    (servTiersParService[t.service_id] = servTiersParService[t.service_id] || {})[t.tier_label] = v;
   });
   servServicesTous = (svcs || []).slice().sort((a,b)=>(a.sort_order||0)-(b.sort_order||0));
   // Pour chaque service, les niveaux où il a un VRAI prix. Une ligne de tarif vide ne compte pas :
@@ -4515,17 +4649,34 @@ async function openServicesModal(employeeId){
   const perso = (emp && tarifsParNom[emp.name]) || {};
   servTarifs = new Map();
   (servServicesTous || []).forEach(sv => {
-    const p = perso[sv.id] || {}, d = servDefautParService[sv.id] || {};
+    // Valeurs de référence = celles du niveau de la personne (Laure a les siennes), sinon le Niveau 3.
+    const p = perso[sv.id] || {}, d = servTarifNiveau(sv.id, emp);
     servTarifs.set(sv.id, {
-      price: p.price != null ? p.price : (d.price != null ? d.price : null),
+      // Prix au choix ou prix variable au niveau : la case reste vide (pastilles / prix tapé à la facture).
+      price: p.price != null ? p.price : (d.choix ? null : (d.price != null ? d.price : null)),
       duration: p.duration != null ? p.duration : (d.duration != null ? d.duration : null)
     });
   });
   renderServListe();
 }
 
+// Prix et temps du niveau de la personne pour un service ({ price, duration, choix }).
+function servTarifNiveau(serviceId, emp){
+  const parNiveau = servTiersParService[serviceId] || {};
+  return (emp && emp.tier_level && parNiveau[emp.tier_level]) || servDefautParService[serviceId] || {};
+}
+
+// Le prix à garder comme prix PERSONNEL : seulement s'il diffère de celui du niveau. Sinon, on laisse
+// vide pour que la personne suive le niveau (et ses pastilles de prix) quand Karine change les prix.
+function servPrixPersonnel(serviceId, emp, prix){
+  if(prix == null || prix === '' || isNaN(Number(prix))) return null;
+  const d = servTarifNiveau(serviceId, emp);
+  if(!d.choix && d.price != null && Math.abs(Number(d.price) - Number(prix)) < 0.005) return null;
+  return Number(prix);
+}
+
 function servServicesDe(categorieId){
-  return (servServicesTous || []).filter(sv => sv.category_id === categorieId);
+  return (servServicesTous || []).filter(sv => sv.category_id === categorieId && serviceActif(sv));
 }
 
 function renderServListe(){
@@ -4547,7 +4698,7 @@ function renderServListe(){
                '<label><input type="checkbox" data-service="'+sv.id+'"'+(coche?' checked':'')+'>' +
                '<span>'+escapeHtml(sv.name)+'</span></label>' +
                '<span class="serv-champ"><input type="number" min="5" step="5" inputmode="numeric" class="serv-min" data-tarif="duration" data-sid="'+sv.id+'" value="'+(tf.duration != null ? tf.duration : '')+'"'+(coche?'':' disabled')+'><small>min</small></span>' +
-               '<span class="serv-champ"><input type="number" min="0" step="0.01" inputmode="decimal" class="serv-prix" data-tarif="price" data-sid="'+sv.id+'" value="'+(tf.price != null ? tf.price : '')+'"'+(coche?'':' disabled')+'><small>$</small></span>' +
+               '<span class="serv-champ"><input type="number" min="0" step="0.01" inputmode="decimal" class="serv-prix" data-tarif="price" data-sid="'+sv.id+'" value="'+(tf.price != null ? tf.price : '')+'"'+(servTarifNiveau(sv.id, emp).choix ? ' placeholder="au choix" title="Prix choisi à la facture"' : (servTarifNiveau(sv.id, emp).price == null ? ' placeholder="variable" title="Prix tapé à la facture"' : ''))+(coche?'':' disabled')+'><small>$</small></span>' +
                '</div>';
       }).join('') || '<div class="list-msg">Aucun service dans cette catégorie.</div>';
   } else {
@@ -4644,6 +4795,7 @@ async function enregistrerServicesEmployee(){
   btn.disabled = true; btn.textContent = 'Enregistrement…';
 
   // On repart à neuf pour cette employée : plus simple et plus sûr que de calculer les écarts.
+  const empServ = teamRowsCache.find(e => e.id === servEmployeeId);
   const { error: delErr } = await sbClient.from('employee_services').delete().eq('employee_id', servEmployeeId);
   let insErr = null;
   if(!delErr && choisis.length){
@@ -4651,7 +4803,7 @@ async function enregistrerServicesEmployee(){
       .insert(choisis.map(id => {
         const tf = (servTarifs && servTarifs.get(id)) || {};
         return { employee_id: servEmployeeId, service_id: id,
-                 price: tf.price != null ? tf.price : null,
+                 price: servPrixPersonnel(id, empServ, tf.price),
                  duration_minutes: tf.duration != null && tf.duration >= 5 ? tf.duration : null };
       })));
   }
@@ -4920,9 +5072,10 @@ async function submitAddEmployee(){
   servCategoriesCache = null;
   await chargerCategoriesDuSalon();
   if(servServicesTous && servServicesTous.length){
-    await sbClient.from('employee_services').insert(servServicesTous.map(sv => {
+    // Prix laissé vide : la personne suit le prix du salon (et ses pastilles de prix au choix).
+    await sbClient.from('employee_services').insert(servServicesTous.filter(serviceActif).map(sv => {
       const d = servDefautParService[sv.id] || {};
-      return { employee_id: creee.id, service_id: sv.id, price: d.price != null ? d.price : null, duration_minutes: d.duration != null && d.duration >= 5 ? d.duration : null };
+      return { employee_id: creee.id, service_id: sv.id, price: null, duration_minutes: d.duration != null && d.duration >= 5 ? d.duration : null };
     }));
   }
   servicesOffertsParNom = null;
@@ -6326,6 +6479,7 @@ async function loadFactureScreen(){
   document.getElementById('factClientSearchBox').style.display = 'none';
   closeFactureServicePicker();
   closeFactureAddProduct();
+  fermerHistoriqueFacture();
 
   if(factPrefill){
     factSelectedClientId = factPrefill.clientId || null;
@@ -6336,12 +6490,16 @@ async function loadFactureScreen(){
     // Un item de facture par service du rendez-vous (voir goFacturerFromAppt) : chacun garde son
     // propre prix, donc les prix s'additionnent correctement au total.
     (factPrefill.items || []).forEach(item => {
-      const priceKnown = item.unitPrice != null;
+      // Prix au choix : la ligne attend qu'on touche une pastille. Prix inconnu : on le tape sur
+      // la ligne (le paiement est bloqué tant qu'il manque), au lieu d'un 0 $ « à confirmer ».
+      const choix = item.choix && item.choix.length ? item.choix : null;
       factItems.push({
         key: 'p'+(++factItemKeySeq),
-        description: item.description + (priceKnown ? '' : ' (prix à confirmer)'),
+        description: item.description,
         employeeName: factPrefill.employeeName || '',
-        unitPrice: priceKnown ? item.unitPrice : 0,
+        unitPrice: choix ? null : (item.unitPrice != null ? item.unitPrice : null),
+        choix: choix,
+        prixLibre: !choix && item.unitPrice == null,
         quantity: 1,
         serviceId: item.serviceId || null,
         discountPercent: 0
@@ -6365,8 +6523,101 @@ async function loadFactureScreen(){
 
 function updateFactClientLabel(){
   const has = !!factSelectedClientName;
-  document.getElementById('factClientLabel').textContent = has ? factSelectedClientName : "Sélectionne d'abord ton client.";
+  const label = document.getElementById('factClientLabel');
+  label.textContent = has ? factSelectedClientName : "Sélectionne d'abord ton client.";
+  label.classList.toggle('cliquable', !!factSelectedClientId);
+  label.title = factSelectedClientId ? 'Voir ses anciennes factures' : '';
   document.getElementById('factClientBtnLabel').textContent = has ? factSelectedClientName : 'Sélectionne ton client';
+  majBoutonHistoriqueFacture();
+}
+
+/* ---------- Anciennes factures du client, depuis la facture en cours ----------
+   Demandé par Martin le 15 déc. 2026 : on va souvent revoir la dernière facture d'une cliente pour
+   être certain de faire la bonne. Chaque visite montre ses services et produits avec le prix payé. */
+let factHistFactures = [];
+let factHistLignes = {};
+let factHistAffichees = 0;
+const FACT_HIST_PAR_PAGE = 10;
+
+async function majBoutonHistoriqueFacture(){
+  const btn = document.getElementById('factHistBtn');
+  if(!btn) return;
+  const clientId = factSelectedClientId;
+  if(!clientId){ btn.classList.remove('show'); return; }
+  const { count, error } = await sbClient.from('invoices').select('id', { count:'exact', head:true })
+    .eq('client_id', clientId).eq('status', 'paid');
+  if(clientId !== factSelectedClientId) return;   // un autre client a été choisi entre-temps
+  if(error || !count){ btn.classList.remove('show'); return; }
+  document.getElementById('factHistNb').textContent = count;
+  btn.classList.add('show');
+}
+
+async function ouvrirHistoriqueFacture(){
+  const clientId = factSelectedClientId;
+  if(!clientId) return;
+  document.getElementById('factHistNom').textContent = factSelectedClientName || 'Client';
+  const corps = document.getElementById('factHistCorps');
+  corps.innerHTML = '<div class="list-msg">Chargement…</div>';
+  document.getElementById('factHistOverlay').classList.add('show');
+  const { data: factures, error } = await lireToutesLesLignes(() => sbClient.from('invoices')
+    .select('id, issued_at, employee_name, total, subtotal')
+    .eq('client_id', clientId).eq('status', 'paid').order('issued_at', { ascending:false }).order('id'));
+  if(clientId !== factSelectedClientId) return;
+  if(error){ corps.innerHTML = '<div class="list-msg">Erreur de chargement.</div>'; console.error(error); return; }
+  factHistFactures = factures || [];
+  factHistLignes = {};
+  factHistAffichees = 0;
+  if(!factHistFactures.length){ corps.innerHTML = '<div class="list-msg">Aucune facture pour ce client.</div>'; return; }
+  const total = factHistFactures.reduce((s, f) => s + (Number(f.total) || 0), 0);
+  const derniere = new Date(factHistFactures[0].issued_at);
+  corps.innerHTML = '<div class="fac-resume">'
+    + '<span><b>' + factHistFactures.length + '</b> facture' + (factHistFactures.length > 1 ? 's' : '') + '</span>'
+    + '<span><b>' + formatMoney(total) + '</b> au total</span>'
+    + '<span>Dernière visite : <b>' + escapeHtml(derniere.toLocaleDateString('fr-CA', { day:'numeric', month:'long', year:'numeric' })) + '</b></span>'
+    + '</div><div id="factHistListe"></div>';
+  await afficherPlusHistoriqueFacture();
+}
+
+async function afficherPlusHistoriqueFacture(){
+  const liste = document.getElementById('factHistListe');
+  if(!liste) return;
+  const lot = factHistFactures.slice(factHistAffichees, factHistAffichees + FACT_HIST_PAR_PAGE);
+  if(!lot.length) return;
+  const { data: items, error } = await sbClient.from('invoice_items')
+    .select('invoice_id, description, quantity, unit_price, line_total, discount_percent, is_product, employee_name, created_at')
+    .in('invoice_id', lot.map(f => f.id)).order('created_at');
+  if(error){ console.error(error); }
+  (items || []).forEach(it => { (factHistLignes[it.invoice_id] = factHistLignes[it.invoice_id] || []).push(it); });
+  const ancienBouton = liste.querySelector('.fh-plus');
+  if(ancienBouton) ancienBouton.remove();
+  liste.insertAdjacentHTML('beforeend', lot.map(f => {
+    const d = new Date(f.issued_at);
+    const lignes = (factHistLignes[f.id] || []).slice().sort((a,b) => (a.is_product?1:0) - (b.is_product?1:0));
+    return '<div class="fh-visite">'
+      + '<div class="fh-visite-tete"><div class="fh-date">' + escapeHtml(d.toLocaleDateString('fr-CA', { day:'numeric', month:'long', year:'numeric' }))
+      + (f.employee_name ? ' <span>· ' + escapeHtml(f.employee_name) + '</span>' : '') + '</div>'
+      + '<div class="fh-total">' + formatMoney(Number(f.total) || 0) + '</div></div>'
+      + (lignes.length ? '<ul class="fh-lignes">' + lignes.map(l => {
+          const q = Number(l.quantity) || 0, net = l.line_total != null ? Number(l.line_total) : q * (Number(l.unit_price) || 0);
+          const brut = q * (Number(l.unit_price) || 0);
+          const rabais = Number(l.discount_percent) > 0 && Math.abs(brut - net) > 0.005;
+          const autre = l.employee_name && f.employee_name && l.employee_name !== f.employee_name;
+          return '<li class="' + (l.is_product ? 'produit' : '') + '"><span>' + (q !== 1 ? escapeHtml(formatQuantite(q)) + ' × ' : '') + escapeHtml(l.description || '')
+            + (autre ? '<span class="fh-par">par ' + escapeHtml(l.employee_name) + '</span>' : '') + '</span>'
+            + '<span class="px">' + (rabais ? '<s>' + formatMoney(brut) + '</s>' : '') + formatMoney(net) + '</span></li>';
+        }).join('') + '</ul>' : '<div class="fh-par" style="margin:8px 0 0;">Aucun détail</div>')
+      + '<button type="button" class="fh-voir" onclick="openComptableInvoiceReceipt(\'' + f.id + '\')">Voir la facture complète</button>'
+      + '</div>';
+  }).join(''));
+  factHistAffichees += lot.length;
+  const reste = factHistFactures.length - factHistAffichees;
+  if(reste > 0){
+    liste.insertAdjacentHTML('beforeend', '<button type="button" class="fh-plus" onclick="afficherPlusHistoriqueFacture()">Voir ' + Math.min(reste, FACT_HIST_PAR_PAGE) + ' factures plus anciennes (' + reste + ' en tout)</button>');
+  }
+}
+
+function fermerHistoriqueFacture(){
+  document.getElementById('factHistOverlay').classList.remove('show');
 }
 
 async function ensureFactEmployees(){
@@ -6656,7 +6907,7 @@ function renderFactCategoryList(tierLevel){
   const list = document.getElementById('factCategoryList');
   let html = '';
   factCats.forEach(cat=>{
-    const catServiceIds = factSvcs.filter(s=>s.category_id===cat.id).map(s=>s.id);
+    const catServiceIds = factSvcs.filter(s=>s.category_id===cat.id && serviceActif(s)).map(s=>s.id);
     const hasServices = catServiceIds.some(id => tiersPourPersonne(factTiers, id, tierLevel, factActiveEmployeeName).length);
     if(!hasServices) return;
     html += '<div class="qa-cat-chip" data-cat-id="'+cat.id+'">'+escapeHtml(cat.name)+'</div>';
@@ -6666,13 +6917,13 @@ function renderFactCategoryList(tierLevel){
 
 function showFactCategory(catId){
   const tierLevel = document.getElementById('factServicePicker').dataset.tierLevel || null;
-  const catServices = factSvcs.filter(s=>s.category_id===catId).sort((a,b)=>a.sort_order-b.sort_order);
+  const catServices = factSvcs.filter(s=>s.category_id===catId && serviceActif(s)).sort((a,b)=>a.sort_order-b.sort_order);
   let html = '<div class="qa-svc-back" data-back="1">&lsaquo; Retour aux catégories</div>';
   catServices.forEach(svc=>{
     const svcTiers = tiersPourPersonne(factTiers, svc.id, tierLevel, factActiveEmployeeName);
     svcTiers.forEach(t=>{
       const eff = tarifEffectif(factActiveEmployeeName, t);
-      const meta = formatDuration(eff.duration) + ' · ' + formatMoney(eff.price);
+      const meta = formatDuration(eff.duration) + ' · ' + libellePrixTier(factActiveEmployeeName, t);
       html += '<div class="qa-svc-row" data-tier-id="'+t.id+'"><span class="name">'+escapeHtml(svc.name)+(tierLevel?'':(' — '+escapeHtml(t.tier_label)))+'</span><span class="meta">'+meta+'</span></div>';
     });
   });
@@ -6690,17 +6941,48 @@ async function addFactureItemFromTier(tierId){
   const t = factTiers.find(x=>x.id===tierId);
   if(!t) return;
   const svc = factSvcs.find(s=>s.id===t.service_id);
+  const choix = choixDuTier(factActiveEmployeeName, t);
+  const prix = tarifEffectif(factActiveEmployeeName, t).price;
   factItems.push({
     key: 'i'+(++factItemKeySeq),
     // le niveau de prix (tier_label) n'est jamais affiché sur la facture — seulement le nom du service
     description: svc ? svc.name : '',
     employeeName: factActiveEmployeeName || '',
-    unitPrice: tarifEffectif(factActiveEmployeeName, t).price || 0,
+    // Prix au choix ou prix variable : la ligne attend que la coiffeuse choisisse ou tape le prix.
+    unitPrice: choix ? null : prix,
+    choix: choix,
+    prixLibre: !choix && prix == null,
     quantity: 1,
     serviceId: t.service_id,
     discountPercent: 0
   });
   await renderFactItems();
+  if(!choix && prix == null) focusPrixLibre();
+}
+
+// Une pastille de prix touchée : ce prix devient celui de la ligne. On peut changer d'idée tant que
+// la facture n'est pas payée — les pastilles restent affichées, la choisie en couleur.
+function choisirPrixFacture(key, prix){
+  const it = factItems.find(i => i.key === key);
+  if(!it || isNaN(prix)) return;
+  it.unitPrice = Math.round(prix * 100) / 100;
+  renderFactItems();
+}
+
+// Prix variable (ex. Laure) : le prix tapé à la main sur la ligne.
+function saisirPrixLibre(input){
+  const it = factItems.find(i => i.key === input.dataset.libreKey);
+  if(!it) return;
+  const brut = String(input.value).replace(/\s/g, '').replace('$', '').replace(',', '.');
+  const n = Math.round(parseFloat(brut) * 100) / 100;
+  it.unitPrice = (brut !== '' && n >= 0) ? n : null;
+  renderFactItems();
+}
+
+// Place le curseur dans la première case « Prix » encore vide, pour taper tout de suite.
+function focusPrixLibre(){
+  const champ = [...document.querySelectorAll('#factItemsList .fli-prix-libre input')].find(i => i.value === '');
+  if(champ) champ.focus();
 }
 
 function removeFactureItem(key){
@@ -6855,16 +7137,30 @@ async function renderFactItems(){
     list.innerHTML = factItems.map(it=>{
       const discountPct = it.discountPercent || 0;
       const hasDiscount = discountPct > 0;
-      const baseTotal = it.unitPrice * it.quantity;
+      const baseTotal = (it.unitPrice || 0) * it.quantity;
       const lineTotal = factLineTotal(it);
+      const attente = it.unitPrice == null && it.lineTotal == null;
+      // Pastilles de prix (prix au choix) ou case de prix (prix variable), sous le nom du service.
+      let choixHtml = '';
+      if(it.choix && it.choix.length){
+        choixHtml = (attente ? '<div class="fli-choix-titre">Choisis le prix</div>' : '') +
+          '<div class="fli-choix-rangee" role="group" aria-label="Prix de '+escapeHtml(it.description)+'">' +
+          it.choix.map(p => {
+            const on = it.unitPrice != null && Math.abs(it.unitPrice - p) < 0.005;
+            return '<button type="button" class="fli-choix'+(on?' on':'')+'" data-choix-key="'+it.key+'" data-prix="'+p+'" aria-pressed="'+on+'">'+formatMoney(p)+'</button>';
+          }).join('') + '</div>';
+      } else if(it.prixLibre){
+        choixHtml = '<label class="fli-prix-libre">Prix '+
+          '<input type="text" inputmode="decimal" data-libre-key="'+it.key+'" value="'+(it.unitPrice != null ? String(it.unitPrice.toFixed(2)).replace('.', ',') : '')+'" placeholder="0,00" onfocus="this.select()" onchange="saisirPrixLibre(this)" onkeydown="if(event.key===\'Enter\'){ event.preventDefault(); this.blur(); }"> $</label>';
+      }
       const metaParts = [];
       if(it.isProduct) metaParts.push('Produit');
       if(it.employeeName) metaParts.push('par ' + it.employeeName);
       if(it.quantity !== 1) metaParts.push(formatQuantite(it.quantity) + ' x ' + formatMoney(it.unitPrice));
       // Une ligne à rabais devient « spéciale » : fond teinté, badge -X%, prix d'origine barré à côté
       // du nouveau prix — pour qu'on la repère d'un coup d'œil sur la facture.
-      return '<div class="fact-line-item'+(hasDiscount?' has-discount':'')+'"><div><div class="fli-name">'+escapeHtml(it.description)+'</div>'+
-        (metaParts.length?'<div class="fli-meta">'+escapeHtml(metaParts.join(' · '))+'</div>':'')+'</div>'+
+      return '<div class="fact-line-item'+(hasDiscount?' has-discount':'')+(attente?' a-choisir':'')+'"><div><div class="fli-name">'+escapeHtml(it.description)+'</div>'+
+        (metaParts.length?'<div class="fli-meta">'+escapeHtml(metaParts.join(' · '))+'</div>':'')+choixHtml+'</div>'+
         '<div style="display:flex; align-items:center; gap:10px;">'+
         '<button type="button" class="fli-discount-tag'+(hasDiscount?' active':'')+'" data-discount-key="'+it.key+'" title="Rabais">'+discountTagIcon+'</button>'+
         '<div class="fli-qty-stepper">'+
@@ -6875,7 +7171,7 @@ async function renderFactItems(){
           '<button type="button" class="fli-qty-btn" data-qty-key="'+it.key+'" data-qty-delta="1" title="Augmenter la quantité">+</button>'+
         '</div>'+
         (hasDiscount ? '<span class="fli-discount-badge">-'+discountPct+'%</span><span class="fli-price-orig">'+formatMoney(baseTotal)+'</span>' : '')+
-        '<span class="fli-price">'+formatMoney(lineTotal)+'</span>'+
+        (attente ? '<span class="fli-prix-attente">'+(it.prixLibre ? 'Prix à entrer' : 'À choisir')+'</span>' : '<span class="fli-price">'+formatMoney(lineTotal)+'</span>')+
         '<button type="button" class="fli-remove" data-remove-key="'+it.key+'" title="Retirer">&times;</button></div></div>';
     }).join('');
   }
@@ -7103,6 +7399,14 @@ function factInvoiceIsProductsOnly(){
 async function openFacturePaiement(){
   if(!factItems.length){ alert('Ajoute au moins un item à la facture avant de procéder au paiement.'); return; }
   if(!factInvoiceIsProductsOnly() && !factSelectedClientId && !factSelectedClientName){ alert('Sélectionne un client avant de procéder au paiement.'); return; }
+  const sansPrix = factItems.filter(it => it.unitPrice == null && it.lineTotal == null);
+  if(sansPrix.length){
+    alert('Choisis d’abord le prix de : ' + sansPrix.map(it => it.description).join(', ') + '.');
+    const ligne = document.querySelector('#factItemsList .fact-line-item.a-choisir');
+    if(ligne) ligne.scrollIntoView({ block:'center', behavior:'smooth' });
+    focusPrixLibre();
+    return;
+  }
   const s = await loadBusinessSettings();
   factPayMethodsList = (s && s.payment_methods && s.payment_methods.length) ? s.payment_methods : PAYMENT_METHOD_CATALOG;
   const rates = await factureTaxRates();
@@ -10702,6 +11006,8 @@ document.addEventListener('DOMContentLoaded', async () => {
   document.getElementById('factItemsList').addEventListener('click', e => {
     const removeBtn = e.target.closest('.fli-remove');
     if(removeBtn){ removeFactureItem(removeBtn.dataset.removeKey); return; }
+    const choixBtn = e.target.closest('.fli-choix');
+    if(choixBtn){ choisirPrixFacture(choixBtn.dataset.choixKey, parseFloat(choixBtn.dataset.prix)); return; }
     const qtyBtn = e.target.closest('.fli-qty-btn');
     if(qtyBtn){ adjustFactureItemQty(qtyBtn.dataset.qtyKey, parseInt(qtyBtn.dataset.qtyDelta, 10)); return; }
     const discountBtn = e.target.closest('.fli-discount-tag');
@@ -12522,12 +12828,20 @@ function matchAllServiceTiers(serviceTierIdsStr, servicesLabelStr, nomEmploye){
   const tierIds = (serviceTierIdsStr || '').split(',').map(s=>s.trim()).filter(Boolean);
   const labels = (servicesLabelStr || '').split(', ').map(s=>s.trim()).filter(Boolean);
   return tierIds.map((tierId, i) => {
-    const t = (typeof qaTiers !== 'undefined' && qaTiers) ? qaTiers.find(x=>x.id===tierId) : null;
-    const svc = t ? (qaSvcs||[]).find(s=>s.id===t.service_id) : null;
-    if(t && svc){
-      return { price: tarifEffectif(nomEmploye, t).price, serviceId: svc.id, serviceName: svc.name };
+    let t = (typeof qaTiers !== 'undefined' && qaTiers) ? qaTiers.find(x=>x.id===tierId) : null;
+    let svc = t ? (qaSvcs||[]).find(s=>s.id===t.service_id) : null;
+    // Rendez-vous pris avec un service retiré de la liste (ex. « L'allongée ») : on facture le
+    // service qui le remplace (« Coupe »), au même niveau, avec ses prix au choix.
+    if(svc && svc.archive && svc.remplace_par){
+      const nouveau = (qaSvcs||[]).find(s => s.id === svc.remplace_par);
+      const tNouveau = nouveau && (qaTiers.find(x => x.service_id === nouveau.id && x.tier_label === t.tier_label)
+        || qaTiers.find(x => x.service_id === nouveau.id));
+      if(nouveau && tNouveau){ svc = nouveau; t = tNouveau; }
     }
-    return { price: null, serviceId: null, serviceName: labels[i] || 'Service' };
+    if(t && svc){
+      return { price: tarifEffectif(nomEmploye, t).price, serviceId: svc.id, serviceName: svc.name, choix: choixDuTier(nomEmploye, t) };
+    }
+    return { price: null, serviceId: null, serviceName: labels[i] || 'Service', choix: null };
   });
 }
 
@@ -12587,7 +12901,7 @@ async function goFacturerFromAppt(){
     };
     if(a.service_tier_ids){
       factPrefill.items = matchAllServiceTiers(a.service_tier_ids, a.services_label, a.employee_name).map(m => ({
-        description: m.serviceName, unitPrice: m.price, serviceId: m.serviceId
+        description: m.serviceName, unitPrice: m.price, serviceId: m.serviceId, choix: m.choix
       }));
     } else {
       // Filet de sécurité pour les vieux rendez-vous créés avant l'ajout de services_label /
@@ -12645,6 +12959,28 @@ function tarifEffectif(nomEmploye, tier){
   };
 }
 
+// Prix au choix d'un tarif (service_tiers.prix_choix), triés du plus bas au plus haut. Null quand le
+// tarif a un prix unique, ou quand la personne a son propre prix pour ce service (il l'emporte).
+function choixDuTier(nomEmploye, tier){
+  if(!tier || !Array.isArray(tier.prix_choix) || tier.prix_choix.length < 2) return null;
+  const perso = (nomEmploye && tarifsParNom[nomEmploye]) ? tarifsParNom[nomEmploye][tier.service_id] : null;
+  if(perso && perso.price != null) return null;
+  return tier.prix_choix.map(Number).filter(n => !isNaN(n)).sort((a,b) => a-b);
+}
+
+// Le prix tel qu'on l'affiche dans les listes de services : un montant, une fourchette quand le
+// prix se choisit à la facture, ou « prix variable » quand il se tape à la facture.
+function libellePrixTier(nomEmploye, tier){
+  const choix = choixDuTier(nomEmploye, tier);
+  if(choix) return formatMoney(choix[0]) + ' à ' + formatMoney(choix[choix.length-1]);
+  const eff = tarifEffectif(nomEmploye, tier);
+  return eff.price == null ? 'prix variable' : formatMoney(eff.price);
+}
+
+// Un service retiré de la liste (services.archive) n'est plus proposé nulle part, mais reste dans la
+// base : les anciennes factures et les anciens rendez-vous le retrouvent encore.
+function serviceActif(svc){ return !!svc && !svc.archive; }
+
 // Les tarifs à proposer pour un service : ceux du niveau de la personne. Si le niveau n'a pas de
 // tarif mais que la personne a son propre prix, on prend un tarif du service comme référence —
 // c'est ce qui permettra plus tard de retirer les niveaux.
@@ -12676,7 +13012,7 @@ function renderQaCategoryList(){
   let html = '';
   let masqueesFauteDOffre = 0;
   qaCats.forEach(cat=>{
-    let catServiceIds = qaSvcs.filter(s=>s.category_id===cat.id).map(s=>s.id);
+    let catServiceIds = qaSvcs.filter(s=>s.category_id===cat.id && serviceActif(s)).map(s=>s.id);
     const avantFiltre = catServiceIds.length;
     // Le filtre ne s'applique que si on a pu lire la liste : sinon on laisse tout passer.
     if(offerts) catServiceIds = catServiceIds.filter(id => offerts.has(id));
@@ -12698,7 +13034,7 @@ function showQaCategory(catId){
   const offerts = servicesOffertsParNom
     ? servicesOffertsParNom[document.getElementById('qaEmployeeName').value] : null;
   const catServices = qaSvcs
-    .filter(s=>s.category_id===catId && (!offerts || offerts.has(s.id)))
+    .filter(s=>s.category_id===catId && serviceActif(s) && (!offerts || offerts.has(s.id)))
     .sort((a,b)=>a.sort_order-b.sort_order);
   let html = '<div class="qa-svc-back" data-back="1">&lsaquo; Retour aux catégories</div>';
   const nomQa = document.getElementById('qaEmployeeName').value;
@@ -12706,7 +13042,7 @@ function showQaCategory(catId){
     const svcTiers = tiersPourPersonne(qaTiers, svc.id, qaEmployeeTierLevel, nomQa);
     svcTiers.forEach(t=>{
       const eff = tarifEffectif(nomQa, t);
-      const meta = formatDuration(eff.duration) + ' · ' + formatMoney(eff.price);
+      const meta = formatDuration(eff.duration) + ' · ' + libellePrixTier(nomQa, t);
       const added = qaSelectedTiers.some(x=>x.tierId===t.id);
       html += '<div class="qa-svc-row'+(added?' added':'')+'" data-tier-id="'+t.id+'"><span class="name">'+escapeHtml(svc.name)+(qaEmployeeTierLevel?'':(' — '+escapeHtml(t.tier_label)))+'</span><span class="meta">'+meta+'</span></div>';
     });
@@ -14344,6 +14680,13 @@ function brancherDeplacementGrille(){
     placerRdvDeplace(body.dataset.employe, body.dataset.jour, heure);
   }, true);
   document.addEventListener('keydown', e => { if(e.key === 'Escape' && rdvADeplacer) annulerDeplacerRdv(); });
+  document.addEventListener('keydown', e => {
+    if(e.key !== 'Escape') return;
+    const recu = document.getElementById('factApercuOverlay');
+    if(recu && recu.classList.contains('show')) return;   // Échap ferme d'abord le reçu
+    const hist = document.getElementById('factHistOverlay');
+    if(hist && hist.classList.contains('show')) fermerHistoriqueFacture();
+  });
 }
 
 // Ce qui mérite d'être dit avant de confirmer : la plage est déjà prise, ou la personne ne
