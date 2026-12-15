@@ -93,6 +93,7 @@
   #screen-cover .cv-vedette{ background:var(--teal-dk); border-color:transparent; }
   #screen-cover .cv-vedette .cv-txt b, #screen-cover .cv-vedette .cv-txt small, #screen-cover .cv-vedette .cv-fl{ color:#fff; }
   #screen-cover .cv-vedette .cv-rond{ background:rgba(255,255,255,.14); color:#fff; }
+  #screen-cover .cv-carte .cv-compte-carte{ position:absolute; top:8px; left:50px; z-index:2; min-width:24px; height:24px; font-size:13px; }
   #screen-cover .cv-carte .enl-pastille.couverture{ top:8px; left:50px; right:auto; }
   #screen-cover .cv-aux{ display:flex; flex-wrap:wrap; gap:6px; }
   #screen-cover .cv-puce{ display:flex; align-items:center; gap:6px; padding:8px 12px; border-radius:999px; background:#fff; border:1px solid rgba(27,76,81,.18);
@@ -2369,10 +2370,10 @@
         <div class="cv-carte clickable" onclick="go('screen-prix')"><span class="cv-rond"><svg class="cv-ic" aria-hidden="true"><use href="#cv-prix"/></svg></span><span class="cv-txt"><b>Chercher un prix</b><small>Services et tarifs</small></span><svg class="cv-ic cv-fl" aria-hidden="true"><use href="#cv-fleche"/></svg></div>
         <div class="cv-carte clickable" onclick="go('screen-facture')"><span class="cv-rond"><svg class="cv-ic" aria-hidden="true"><use href="#cv-facture"/></svg></span><span class="cv-txt"><b>Nouvelle facture</b><small>Encaisser un service</small></span><svg class="cv-ic cv-fl" aria-hidden="true"><use href="#cv-fleche"/></svg></div>
         <div class="cv-carte clickable enl-pinceau" onclick="go('screen-rdv')"><span id="enlCompteCouverture" class="enl-pastille couverture" aria-label="demandes en ligne à approuver"></span><span class="cv-rond"><svg class="cv-ic" aria-hidden="true"><use href="#cv-enligne"/></svg></span><span class="cv-txt"><b>Rendez-vous en ligne</b><small>Demandes à approuver</small></span><svg class="cv-ic cv-fl" aria-hidden="true"><use href="#cv-fleche"/></svg></div>
-        <div class="cv-carte clickable" onclick="go('screen-caisse')"><span class="cv-rond"><svg class="cv-ic" aria-hidden="true"><use href="#cv-caisse"/></svg></span><span class="cv-txt"><b>Fermer ma caisse</b><small>Fin de journée</small></span><svg class="cv-ic cv-fl" aria-hidden="true"><use href="#cv-fleche"/></svg></div>
+        <div class="cv-carte clickable" onclick="go('screen-attente')"><span id="attenteCompte" class="achats-compte cv-compte-carte" aria-label="clients en attente"></span><span class="cv-rond"><svg class="cv-ic" aria-hidden="true"><use href="#cv-attente"/></svg></span><span class="cv-txt"><b>Liste d’attente</b><small>Clients en attente</small></span><svg class="cv-ic cv-fl" aria-hidden="true"><use href="#cv-fleche"/></svg></div>
       </div>
       <div class="cv-aux">
-        <div class="cv-puce clickable" onclick="go('screen-attente')"><svg class="cv-ic" aria-hidden="true"><use href="#cv-attente"/></svg>Liste d’attente<span id="attenteCompte" class="achats-compte" aria-label="clients en attente"></span></div>
+        <div class="cv-puce clickable" onclick="go('screen-caisse')"><svg class="cv-ic" aria-hidden="true"><use href="#cv-caisse"/></svg>Fermer ma caisse</div>
         <div class="cv-puce clickable" onclick="go('screen-achats')"><svg class="cv-ic" aria-hidden="true"><use href="#cv-achats"/></svg>Liste d’achats<span id="achatsCompte" class="achats-compte" aria-label="articles à acheter"></span></div>
         <div class="cv-puce clickable" onclick="ouvrirSignalement()"><svg class="cv-ic" aria-hidden="true"><use href="#cv-idee"/></svg>Problème ou idée<span id="signalCompte" class="achats-compte" aria-label="signalements à regarder"></span></div>
         <div class="cv-puce clickable" onclick="go('screen-comptable')"><svg class="cv-ic" aria-hidden="true"><use href="#cv-cadenas"/></svg>Zone gestionnaire</div>
