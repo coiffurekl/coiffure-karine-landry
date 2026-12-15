@@ -1102,6 +1102,21 @@
     font-family:'Josefin Sans'; font-size:16px; font-weight:600; color:var(--ink); line-height:1.7; }
   .doublon-actions{ display:flex; flex-direction:column; gap:10px; }
   .doublon-actions button{ width:100%; }
+  /* « On recédule un rendez-vous » (15 déc. 2026) : après le paiement, Oui / Non côte à côte,
+     puis une bande en bas de l'Horaire tant qu'on choisit la plage du prochain rendez-vous. */
+  .recedule-client{ font-family:'Playfair Display'; font-style:italic; font-size:18px; color:var(--teal-dk); margin:0 0 6px; }
+  .recedule-avec{ font-family:'Josefin Sans'; font-size:14px; color:var(--ink-soft); margin:0 0 18px; }
+  .recedule-deja{ background:var(--paper2); border-radius:11px; padding:11px 14px; margin:0 0 20px; font-family:'Josefin Sans'; font-size:13.5px; color:var(--ink); line-height:1.45; }
+  .recedule-deja:empty{ display:none; }
+  .recedule-actions{ display:flex; gap:12px; }
+  .recedule-actions button{ flex:1; }
+  .recedule-bar{ position:fixed; left:50%; bottom:26px; transform:translateX(-50%); display:flex; align-items:center; gap:20px; background:var(--ink); color:#fff; border-radius:14px; padding:13px 20px; box-shadow:0 20px 50px rgba(0,0,0,.35); z-index:150; font-family:'Josefin Sans'; font-size:14px; max-width:calc(100vw - 32px); }
+  .recedule-bar b{ font-family:'Playfair Display'; font-style:italic; font-weight:600; font-size:15.5px; }
+  .recedule-bar-emp{ display:flex; align-items:center; gap:8px; font-size:11px; letter-spacing:.06em; text-transform:uppercase; color:rgba(255,255,255,.75); flex-shrink:0; }
+  .recedule-bar-emp select{ background:rgba(255,255,255,.14); color:#fff; border:1px solid rgba(255,255,255,.4); border-radius:8px; padding:7px 10px; font-family:'Poppins'; font-size:13px; text-transform:none; letter-spacing:normal; cursor:pointer; }
+  .recedule-bar-emp select option{ color:var(--ink); background:#fff; }
+  .recedule-bar-emp select:focus-visible{ outline:2px solid #fff; outline-offset:2px; }
+  .recedule-bar .btn-outline{ background:transparent; padding:8px 16px; font-size:13px; border-color:rgba(255,255,255,.5); color:#fff; flex-shrink:0; }
   .acces-card{ width:380px; max-width:100%; }
   .acces-card .acces-nom{ font-family:'Playfair Display'; font-style:italic; font-weight:600; color:var(--teal-dk); font-size:20px; margin:0 0 4px; text-align:center; }
   .acces-card .acces-etat{ font-family:'Josefin Sans'; font-size:12.5px; color:var(--ink-soft); text-align:center; margin:0 0 6px; }
@@ -2672,6 +2687,27 @@
 <!-- Barre de confirmation pendant le placement du rendez-vous dupliqué directement dans la grille de
      l'Horaire (le bloc fantôme, glissable, apparaît dans la colonne de l'employée concernée — voir
      placeClientDupGhost()). Reste fixée à l'écran pendant qu'on ajuste l'heure par glisser-déposer. -->
+<div class="modal-overlay" id="receduleOverlay">
+  <div class="modal-card doublon-card" role="dialog" aria-labelledby="receduleTitre">
+    <div class="doublon-icone">&#128197;</div>
+    <h3 class="doublon-titre" id="receduleTitre">On recédule un rendez&#8209;vous</h3>
+    <p class="recedule-client" id="receduleClient"></p>
+    <p class="recedule-avec" id="receduleAvec"></p>
+    <div class="recedule-deja" id="receduleDeja"></div>
+    <div class="recedule-actions">
+      <button type="button" class="btn-outline" onclick="repondreRecedule(false)">Non</button>
+      <button type="button" class="btn-solid" id="receduleOui" onclick="repondreRecedule(true)">Oui</button>
+    </div>
+  </div>
+</div>
+<div class="recedule-bar" id="receduleBar" style="display:none;">
+  <span>Prochain rendez-vous de <b id="receduleBarNom"></b> : clique sur une plage libre</span>
+  <label class="recedule-bar-emp">Coiffeuse
+    <select id="receduleBarEmp" onchange="changerCoiffeuseRecedule(this.value)"></select>
+  </label>
+  <button type="button" class="btn-outline" onclick="annulerRecedule()">Annuler</button>
+</div>
+
 <div class="dup-ghost-bar" id="dupGhostBar" style="display:none;">
   <div class="dup-ghost-bar-info">
     <span class="dup-ghost-bar-date" id="dupGhostDateLabel"></span>
@@ -3620,9 +3656,11 @@ function performGo(id){
   // aller-retour Horaire -> Clients -> Horaire ; si on s'en va ailleurs entretemps, on l'abandonne
   // plutôt que de le rouvrir par surprise plus tard.
   if(qaResumeSnapshot && id !== 'screen-clients' && id !== 'screen-horaire') qaResumeSnapshot = null;
+  if(receduleEnAttente && id !== 'screen-clients' && id !== 'screen-horaire') receduleEnAttente = null;
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   currentScreenId = id;
+  majBandeRecedule();
   try{ sessionStorage.setItem('lastScreenId', id); }catch(e){}
   window.scrollTo({top:0});
   if(id === 'screen-clients') loadClients();
@@ -7338,6 +7376,91 @@ async function openFactureApercu(){
 
 function closeFactureApercu(){
   document.getElementById('factApercuOverlay').classList.remove('show');
+  if(receduleAPropose){ const r = receduleAPropose; receduleAPropose = null; ouvrirRecedule(r); }
+}
+
+/* ---------- « On recédule un rendez-vous » (idée de Martin, 15 déc. 2026) ----------
+   Après le paiement d'une facture avec services, quand on ferme le reçu : Oui ouvre l'Horaire de
+   la coiffeuse (sa semaine) et le prochain clic sur une plage libre arrive avec le client déjà
+   choisi. Une bande en bas de l'Horaire le rappelle, avec « Annuler ». */
+let receduleAPropose = null;     // { clientId, clientName, employeeName } en attente de la fermeture du reçu
+let receduleQuestion = null;     // même chose, pendant que la fenêtre Oui / Non est ouverte
+let receduleEnAttente = null;    // { clientId, clientName } : client à mettre dans le prochain rendez-vous
+
+async function ouvrirRecedule(r){
+  receduleQuestion = r;
+  document.getElementById('receduleClient').textContent = r.clientName || '';
+  document.getElementById('receduleAvec').textContent = r.employeeName ? 'avec ' + r.employeeName : '';
+  const deja = document.getElementById('receduleDeja');
+  deja.textContent = '';
+  document.getElementById('receduleOverlay').classList.add('show');
+  document.getElementById('receduleOui').focus();
+  // Un rendez-vous est peut-être déjà prévu : on le montre pour éviter un doublon.
+  const { data } = await sbClient.from('appointments')
+    .select('start_at, employee_name, client_status')
+    .eq('client_id', r.clientId).gte('start_at', new Date().toISOString()).order('start_at').limit(5);
+  const prochain = (data || []).find(a => a.client_status !== 'cancelled');
+  if(prochain && receduleQuestion === r){
+    const d = new Date(prochain.start_at);
+    deja.textContent = 'Déjà prévu : ' + d.toLocaleDateString('fr-CA', { weekday:'long', day:'numeric', month:'long' }) +
+      ' à ' + String(d.getHours()).padStart(2,'0') + ':' + String(d.getMinutes()).padStart(2,'0') +
+      (prochain.employee_name ? ' avec ' + prochain.employee_name : '');
+  }
+}
+
+async function repondreRecedule(oui){
+  const r = receduleQuestion;
+  receduleQuestion = null;
+  document.getElementById('receduleOverlay').classList.remove('show');
+  if(!oui || !r) return;
+  receduleEnAttente = { clientId: r.clientId, clientName: r.clientName };
+  currentViewDate = new Date();
+  if(r.employeeName){
+    // Semaine de la coiffeuse, réglée SANS lancer loadHoraire() : go() fait le seul chargement.
+    const { data: emp } = await sbClient.from('employees').select('color_hex').eq('name', r.employeeName).limit(1);
+    horaireViewMode = 'week';
+    horaireFocusEmployee = r.employeeName;
+    horaireFocusEmployeeColor = (emp && emp[0] && emp[0].color_hex) || null;
+    const bar = document.getElementById('horaireEmpBar');
+    const nameEl = document.getElementById('horaireEmpBarName');
+    if(bar) bar.style.display = 'flex';
+    if(nameEl){ nameEl.textContent = r.employeeName; nameEl.style.color = horaireFocusEmployeeColor || 'var(--ink)'; }
+  }
+  updateHoraireDateLabel();
+  await remplirCoiffeusesRecedule();
+  await go('screen-horaire');
+}
+
+// Les dates ne conviennent pas avec cette coiffeuse ? On passe à la semaine d'une autre (ou à
+// toute l'équipe) : le client reste choisi, peu importe la colonne où l'on clique ensuite.
+async function changerCoiffeuseRecedule(nom){
+  if(!nom){ await showAllEmployeesDay(); majBandeRecedule(); return; }
+  const { data: emp } = await sbClient.from('employees').select('color_hex').eq('name', nom).limit(1);
+  showEmployeeWeek(nom, (emp && emp[0] && emp[0].color_hex) || null);
+  majBandeRecedule();
+}
+
+async function remplirCoiffeusesRecedule(){
+  const sel = document.getElementById('receduleBarEmp');
+  if(!sel) return;
+  const noms = await loadBookableEmployeeNames();
+  sel.innerHTML = '<option value="">Toute l’équipe</option>' + noms.map(n => '<option>'+escapeHtml(n)+'</option>').join('');
+  majBandeRecedule();
+}
+
+function majBandeRecedule(){
+  const bar = document.getElementById('receduleBar');
+  if(!bar) return;
+  const sel = document.getElementById('receduleBarEmp');
+  if(sel) sel.value = (horaireViewMode === 'week' && horaireFocusEmployee) ? horaireFocusEmployee : '';
+  document.getElementById('receduleBarNom').textContent = receduleEnAttente ? (receduleEnAttente.clientName || 'ce client') : '';
+  const surHoraire = document.getElementById('screen-horaire').classList.contains('active');
+  bar.style.display = (receduleEnAttente && surHoraire) ? 'flex' : 'none';
+}
+
+function annulerRecedule(){
+  receduleEnAttente = null;
+  majBandeRecedule();
 }
 
 /* ---------- Envoyer le reçu par courriel (case à cocher sous le reçu) ---------- */
@@ -7661,6 +7784,13 @@ async function confirmFacturePaiement(){
   }
   showReceiptEmailOption(invoice.id, clientEmail);
   document.getElementById('factApercuOverlay').classList.add('show');
+
+  // En fermant ce reçu, on proposera de céduler le prochain rendez-vous (s'il y avait des services).
+  receduleAPropose = (clientId && !productsOnly) ? {
+    clientId,
+    clientName: factSelectedClientName || '',
+    employeeName: factActiveEmployeeName || ((factItems.find(it => !it.isProduct && it.employeeName) || {}).employeeName) || null
+  } : null;
 
   // repartir sur une facture vierge une fois le paiement confirmé
   factItems = [];
@@ -11893,6 +12023,7 @@ function updateHoraireDateLabel(){
   const isToday = currentViewDate.toDateString() === new Date().toDateString();
   resetBtn.classList.toggle('is-today', isToday);
   requestAnimationFrame(ajusterTailleDateHoraire);
+  if(receduleEnAttente) majBandeRecedule();
 }
 
 // La date de la pastille verte reste sur une seule ligne : on part de la taille normale et on
@@ -12241,6 +12372,10 @@ async function openQuickAdd(employeeName, timeStr, dateOverride){
   document.getElementById('qaNote').value = '';
   qaSelectedClientId = null;
   qaSelectedTiers = [];
+  if(receduleEnAttente){   // on recédule après une facture : le client est déjà choisi
+    document.getElementById('qaClientSearch').value = receduleEnAttente.clientName || '';
+    qaSelectedClientId = receduleEnAttente.clientId;
+  }
   qaSetServiceView('closed');
   updateQaClientFicheLink();
   document.getElementById('quickAddModalOverlay').classList.add('show');
@@ -13340,6 +13475,7 @@ async function saveQuickAdd(){
   }
   if(error){ alert('Erreur : ' + error.message); return; }
   if(!qaEditingAppointmentId) sendAppointmentConfirmationSms(newAppt && newAppt.id);
+  if(!qaEditingAppointmentId && receduleEnAttente && receduleEnAttente.clientId === qaSelectedClientId) annulerRecedule();
   // Ce rendez-vous a été cédulé depuis une plage d'exception (bouton « Céduler un rendez-vous » sur
   // le bloc orange) : la plage a rempli son rôle, elle se transforme en vrai rendez-vous — on la
   // retire donc pour ne pas laisser un bloc orange en double par-dessus le rendez-vous maintenant
