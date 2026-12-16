@@ -457,6 +457,12 @@
   .horaire-emp-bar .hb-back:hover{ background:#f2f2f2; transform:scale(1.05); }
   .horaire-emp-bar .hb-back svg{ width:22px; height:22px; fill:var(--ink); display:block; }
   .horaire-emp-bar .hb-name{ flex:1; text-align:center; }
+  /* Journée / Semaine d'une seule personne (15 déc. 2026) */
+  .horaire-emp-bar .hb-vue{ display:flex; gap:2px; padding:3px; border-radius:10px; background:#fff; box-shadow:0 1px 4px rgba(0,0,0,.12); flex-shrink:0; }
+  .horaire-emp-bar .hb-vue button{ border:0; background:transparent; border-radius:8px; padding:7px 14px; cursor:pointer;
+    font-family:'Josefin Sans'; font-weight:700; font-size:13px; letter-spacing:.04em; text-transform:uppercase; color:var(--ink-soft); }
+  .horaire-emp-bar .hb-vue button.on{ background:var(--teal-dk); color:#fff; }
+  .horaire-emp-bar .hb-vue button:focus-visible{ outline:2px solid var(--teal); outline-offset:1px; }
   /* Petit rond des heures dispo : plus petit et descendu sous l'en-tête coloré (au lieu de
      chevaucher le nom de l'employée avec la marge négative d'avant). */
   .ecol2-hours-wrap{ display:flex; justify-content:center; padding:4px 0 6px; margin-top:0; position:relative; z-index:2; background:transparent; }
@@ -493,7 +499,9 @@
   .non-dispo{ z-index:2; cursor:pointer; overflow:hidden; }
   /* Étiquette blanche (choix de Martin, 17 sept. 2026) : les pois restent pour reconnaître la
      Non-dispo, mais l'heure et la note se lisent sur un fond opaque. */
-  .non-dispo .nd-texte{ display:block; margin:3px; padding:3px 6px; background:#fff; border:1px solid rgba(32,48,47,.22);
+  /* Largeur ajustée au texte (15 déc. 2026) : la case blanche s'arrête juste après l'heure au lieu
+     de couvrir toute la colonne, pour qu'on voie mieux les pois autour. */
+  .non-dispo .nd-texte{ display:block; width:fit-content; max-width:calc(100% - 6px); margin:3px; padding:3px 6px; background:#fff; border:1px solid rgba(32,48,47,.22);
     border-radius:6px; font-family:'Poppins'; font-size:11px; line-height:1.3; color:var(--ink);
     overflow:hidden; overflow-wrap:break-word; box-shadow:0 1px 2px rgba(32,48,47,.08); }
   .non-dispo .nd-texte b{ font-family:'Josefin Sans'; font-weight:700; }
@@ -2567,6 +2575,10 @@
         <svg viewBox="0 0 24 24"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
       </span>
       <span class="hb-name" id="horaireEmpBarName"></span>
+      <span class="hb-vue" role="group" aria-label="Affichage">
+        <button type="button" id="hbVueJour" onclick="voirJourneeEmploye()">Journée</button>
+        <button type="button" id="hbVueSemaine" onclick="voirSemaineEmploye()">Semaine</button>
+      </span>
     </div>
     <div class="horaire-grid-wrap">
       <div class="time-axis" id="timeAxis"><div class="head-spacer"></div></div>
@@ -7869,6 +7881,7 @@ async function allerPlacerClient(employeeName){
     const nameEl = document.getElementById('horaireEmpBarName');
     if(bar) bar.style.display = 'flex';
     if(nameEl){ nameEl.textContent = r.employeeName; nameEl.style.color = horaireFocusEmployeeColor || 'var(--ink)'; }
+    majBoutonsVueEmploye();
   }
   updateHoraireDateLabel();
   await remplirCoiffeusesRecedule();
@@ -7896,7 +7909,7 @@ function majBandeRecedule(){
   const bar = document.getElementById('receduleBar');
   if(!bar) return;
   const sel = document.getElementById('receduleBarEmp');
-  if(sel) sel.value = (horaireViewMode === 'week' && horaireFocusEmployee) ? horaireFocusEmployee : '';
+  if(sel) sel.value = horaireFocusEmployee || '';
   document.getElementById('receduleBarNom').textContent = receduleEnAttente ? (receduleEnAttente.clientName || 'ce client') : '';
   const surHoraire = document.getElementById('screen-horaire').classList.contains('active');
   bar.style.display = (receduleEnAttente && surHoraire) ? 'flex' : 'none';
@@ -12983,7 +12996,7 @@ function ouvrirListeAnnulations(){
   box.querySelectorAll('.al-item').forEach(it => {
     it.addEventListener('click', () => {
       currentViewDate = new Date(it.dataset.date);
-      horaireViewMode = 'day';
+      resetToAllEmployeesDayMode();
       fermerListeAnnulations();
       performGo('screen-horaire');
     });
@@ -13192,8 +13205,28 @@ function showEmployeeWeek(empName, colorHex){
     nameEl.textContent = empName;
     nameEl.style.color = horaireFocusEmployeeColor || 'var(--ink)';
   }
+  majBoutonsVueEmploye();
   updateHoraireDateLabel();
   loadHoraire();
+}
+
+// Vue d'une seule personne : « Journée » montre seulement sa colonne pour la journée affichée
+// (mêmes flèches qu'à l'habitude, un jour à la fois) ; « Semaine » revient à sa semaine.
+function majBoutonsVueEmploye(){
+  const j = document.getElementById('hbVueJour'), s = document.getElementById('hbVueSemaine');
+  if(j) j.classList.toggle('on', horaireViewMode === 'day');
+  if(s) s.classList.toggle('on', horaireViewMode === 'week');
+}
+function voirJourneeEmploye(){
+  if(!horaireFocusEmployee || horaireViewMode === 'day') return;
+  horaireViewMode = 'day';
+  majBoutonsVueEmploye();
+  updateHoraireDateLabel();
+  loadHoraire();
+}
+function voirSemaineEmploye(){
+  if(!horaireFocusEmployee || horaireViewMode === 'week') return;
+  showEmployeeWeek(horaireFocusEmployee, horaireFocusEmployeeColor);
 }
 
 // Juste les drapeaux d'état + l'affichage, SANS appeler loadHoraire() — extrait à part pour que
@@ -14875,7 +14908,9 @@ function populateDbMinuteSelect(id, selectedValue){
 function openDoubleBookingModal(){
   if(!qaEditingAppointmentId || !qaEditingApptRaw) return;
   const a = qaEditingApptRaw;
-  populateDbMinuteSelect('dbAfterMin', a.db_after_min != null ? a.db_after_min : 0);
+  // Par défaut, le double booking commence 30 min après le début (demande de Martin, 15 déc. 2026) :
+  // à 0 min, il tomberait en même temps que le rendez-vous, ce qui n'a pas de sens.
+  populateDbMinuteSelect('dbAfterMin', a.db_after_min != null ? a.db_after_min : 30);
   populateDbMinuteSelect('dbForMin', a.db_for_min != null ? a.db_for_min : 30);
   document.getElementById('dbNote').value = a.db_note || '';
   document.getElementById('dbRemoveBtn').style.display = a.db_allowed ? 'inline-block' : 'none';
@@ -14911,7 +14946,9 @@ async function saveDoubleBooking(){
     db_allowed: true, db_after_min: afterMin, db_for_min: forMin, db_note: note || null
   }).eq('id', qaEditingAppointmentId);
   if(error){ alert('Erreur : ' + error.message); return; }
+  // On ferme aussi la fenêtre du rendez-vous : le double booking est créé, on revient à l'Horaire.
   closeDbModal();
+  closeQuickAddModal();
   loadHoraire();
 }
 
@@ -15825,6 +15862,8 @@ async function loadHoraire(){
     // en haut de l'Horaire (son statut du jour), pas comme colonne de la grille de rendez-vous.
     // Les employées retirées (active = false) ne sont plus proposées non plus.
     employees = employeesData.filter(isBookableEmployee);
+    // Vue « Journée » d'une seule personne : on ne garde que sa colonne.
+    if(horaireFocusEmployee) employees = employees.filter(e => e.name === horaireFocusEmployee);
     appts = apptsData;
     // Horaire alterné aux 2 semaines : jusqu'à 2 lignes possibles par employée pour ce jour de semaine
     // (une universelle, une spécifique à la parité de currentViewDate) -> on regroupe d'abord par
