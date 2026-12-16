@@ -10452,7 +10452,6 @@ const RAPPORTS = [
   { cle:'categories',      groupe:'ventes',    titre:'Ventes par catégorie',        desc:'Les ventes de services par catégorie : coupe, coloration, mèches, soins, barbier…' },
   { cle:'factureMoy',      groupe:'ventes',    titre:'Facture moyenne',             desc:'Le montant moyen d’une facture. Pour une personne : la moyenne de SA part des factures où elle a travaillé.' },
   { cle:'servicesAjoutes', groupe:'ventes',    titre:'Services ajoutés',            desc:'Le % des factures où la personne a fait plus d’un service (par exemple une coupe et un toner). Les quantités de couleur ne comptent pas comme un service.' },
-  { cle:'revenuHeure',     groupe:'ventes',    titre:'Revenu par heure travaillée', desc:'Les ventes de services divisées par les heures passées en rendez-vous (rendez-vous déjà passés, non annulés).' },
   { cle:'rabais',          groupe:'ventes',    titre:'Rabais accordés',             desc:'Le total des rabais donnés sur les factures.' },
   { cle:'paiements',       groupe:'ventes',    titre:'Modes de paiement',           desc:'Ce qui a été encaissé selon le mode de paiement, taxes comprises. Comme dans AssistTheo, les pourboires payés par carte ne sont pas comptés ici : ils ont leur propre rapport. Un paiement partagé est réparti entre ses modes.' },
   { cle:'couleur',         groupe:'ventes',    titre:'Consommation de couleur',     desc:'Les quantités de couleur, déco, royal et Brésilian Kératine facturées, en grammes (une quantité = 10 g). Utile pour prévoir les commandes.' },
@@ -10463,6 +10462,7 @@ const RAPPORTS = [
   { cle:'dormants',        groupe:'produits',  titre:'Produits qui ne se vendent pas', desc:'Les produits de la liste qui n’ont eu aucune vente pendant la période. Les ventes transférées d’AssistTheo portent parfois un nom un peu différent de ta liste : ce rapport est fiable pour les ventes faites dans le nouveau logiciel.', sansComparaison:true },
   { cle:'objectifs',       groupe:'equipe',    titre:'Objectifs de vente',          desc:'Karine fixe un objectif MENSUEL par personne ; la barre montre où chacun en est pendant la période. Pour une période autre qu’un mois, l’objectif est ajusté au nombre de jours.', sansComparaison:true },
   { cle:'rentabilite',     groupe:'equipe',    titre:'Rentabilité',                 desc:'Ce que chaque personne facture, moins ce que le salon lui verse en commission : ce qui reste au salon, en dollars et en %. La commission suit la grille de chaque personne, semaine par semaine (lundi au dimanche), et le taux des produits. Ne tient pas compte du coût des produits ni des autres dépenses du salon.' },
+  { cle:'revenuHeure',     groupe:'equipe',    titre:'Rentabilité à l’heure',      desc:'Ce que chaque personne rapporte par heure travaillée : les ventes de ses rendez-vous divisées par ses heures à l’horaire (rendez-vous déjà passés, non annulés). Quand deux rendez-vous se chevauchent (double booking), ce temps ne compte qu’une fois.' },
   { cle:'palmares',        groupe:'equipe',    titre:'Palmarès',                    desc:'Le classement amical de la période : les 3 premières places de chaque catégorie.', sansComparaison:true }
 ];
 
@@ -10641,7 +10641,7 @@ async function rapVentes(p){
 function rapVentesBloc(p){
   return rapMemo(rapCle('ventes', p), async () => {
     const { data, error } = await lireToutesLesLignes(() => sbClient.from('invoice_items')
-      .select('id, invoice_id, service_id, description, supplier, quantity, unit_price, discount_percent, line_total, is_product, est_carte_cadeau, employee_name, invoices!inner(id, issued_at, status, employee_name, payment_method, client_id, total)')
+      .select('id, invoice_id, service_id, description, supplier, quantity, unit_price, discount_percent, line_total, is_product, est_carte_cadeau, employee_name, invoices!inner(id, issued_at, status, employee_name, payment_method, client_id, total, appointment_id)')
       .eq('invoices.status', 'paid')
       .gte('invoices.issued_at', p.start.toISOString())
       .lt('invoices.issued_at', p.end.toISOString())
@@ -10656,7 +10656,7 @@ async function rapVentesChoisies(p){ return (await rapVentes(p)).filter(it => ra
 function rapRdv(p){
   return rapMemo(rapCle('rdv', p), async () => {
     const { data, error } = await lireToutesLesLignes(() => sbClient.from('appointments')
-      .select('id, client_id, employee_name, start_at, duration_minutes, client_status, client_status_at, services_label, clients(first_name, last_name, phone)')
+      .select('id, client_id, employee_name, start_at, duration_minutes, client_status, client_status_at, remplace_par, services_label, clients(first_name, last_name, phone)')
       .gte('start_at', p.start.toISOString()).lt('start_at', p.end.toISOString())
       .order('start_at').order('id'));
     if(error) throw error;
@@ -10871,8 +10871,7 @@ RAP_CALCULS.occupation = async p => {
   const index = buildWeeklyHoursIndex(wk.data);
   const overrides = {};
   (ov.data || []).forEach(o => { overrides[o.employee_id+'_'+o.date] = o; });
-  const reserve = {};
-  rdvs.forEach(a => { if(a.client_status !== 'cancelled') reserve[a.employee_name] = (reserve[a.employee_name] || 0) + (a.duration_minutes || 0); });
+  const reserve = rapMinutesTravaillees(rdvs, () => true);
   const res = equipe.map(e => {
     let horaire = 0;
     for(let d = new Date(p.start); d < p.end; d = comptableDecalerJours(d, 1)){
@@ -11081,20 +11080,58 @@ RAP_CALCULS.servicesAjoutes = async p => {
   };
 };
 
+// Minutes travaillées par personne, d'après l'horaire. Les rendez-vous qui se chevauchent (double
+// booking) sont fusionnés : une heure où la personne a deux clients compte pour une heure, pas deux.
+function rapMinutesTravaillees(rdvs, garder){
+  const plages = {};
+  rdvs.forEach(a => {
+    if(a.client_status === 'cancelled' || a.remplace_par || !(a.duration_minutes > 0) || !garder(a)) return;
+    const d = new Date(a.start_at).getTime();
+    (plages[a.employee_name] = plages[a.employee_name] || []).push([d, d + a.duration_minutes * 60000]);
+  });
+  const res = {};
+  Object.keys(plages).forEach(nom => {
+    const l = plages[nom].sort((x, y) => x[0] - y[0]);
+    let total = 0, debut = l[0][0], fin = l[0][1];
+    for(let i = 1; i < l.length; i++){
+      if(l[i][0] <= fin){ if(l[i][1] > fin) fin = l[i][1]; }
+      else { total += fin - debut; debut = l[i][0]; fin = l[i][1]; }
+    }
+    res[nom] = (total + fin - debut) / 60000;
+  });
+  return res;
+}
+
 RAP_CALCULS.revenuHeure = async p => {
   const maintenant = Date.now();
   const [items, rdvs] = await Promise.all([rapVentesChoisies(p), rapRdv(p)]);
-  const minutes = {};
-  rdvs.forEach(a => { if(a.client_status !== 'cancelled' && new Date(a.start_at).getTime() < maintenant && rapGarde(a.employee_name)) minutes[a.employee_name] = (minutes[a.employee_name] || 0) + (a.duration_minutes || 0); });
-  const services = {};
-  items.filter(it => !it.is_product && !it.cadeau).forEach(it => { services[it.personne] = (services[it.personne] || 0) + it.montant; });
-  const noms = [...new Set([...Object.keys(minutes), ...Object.keys(services)])];
-  const lignes = noms.map(nom => ({ nom, min: minutes[nom] || 0, m: services[nom] || 0 })).sort((a, b) => (b.min ? b.m / b.min : 0) - (a.min ? a.m / a.min : 0))
-    .map(x => [escapeHtml(x.nom), rapHeures(x.min), formatMoney(x.m), x.min ? formatMoney(x.m / x.min * 60) : '—']);
-  const M = rapSomme(Object.values(minutes), x => x), S = rapSomme(Object.values(services), x => x);
+  const minutes = rapMinutesTravaillees(rdvs, a => new Date(a.start_at).getTime() < maintenant && rapGarde(a.employee_name));
+  // Seules les ventes faites pendant un rendez-vous de l'horaire sont divisées par les heures : un
+  // client sans rendez-vous n'a pas d'heures à l'horaire et gonflerait le résultat. Une vente compte
+  // si la facture vient de ce rendez-vous, ou si la personne avait ce client à l'horaire ce jour-là.
+  const parId = {}, parJour = new Set();
+  rdvs.forEach(a => {
+    if(a.client_status === 'cancelled' || a.remplace_par || new Date(a.start_at).getTime() >= maintenant) return;
+    parId[a.id] = a.employee_name;
+    if(a.client_id) parJour.add(a.employee_name+'|'+a.client_id+'|'+horDateISO(new Date(a.start_at)));
+  });
+  const avecRdv = it => { const f = it.facture || {};
+    return (f.appointment_id && parId[f.appointment_id] === it.personne) || (f.client_id && parJour.has(it.personne+'|'+f.client_id+'|'+horDateISO(new Date(f.issued_at)))); };
+  const services = {}, produits = {}, sansRdv = {};
+  items.filter(it => !it.cadeau).forEach(it => {
+    const t = !avecRdv(it) ? sansRdv : it.is_product ? produits : services;
+    t[it.personne] = (t[it.personne] || 0) + it.montant;
+  });
+  const parHeure = (m, min) => min ? m / min * 60 : null;
+  const noms = [...new Set([...Object.keys(minutes), ...Object.keys(services), ...Object.keys(sansRdv)])];
+  const lignes = noms.map(nom => ({ nom, min: minutes[nom] || 0, s: services[nom] || 0, t: (services[nom] || 0) + (produits[nom] || 0), x: sansRdv[nom] || 0 }))
+    .sort((a, b) => (parHeure(b.s, b.min) || 0) - (parHeure(a.s, a.min) || 0))
+    .map(x => [escapeHtml(x.nom), rapHeures(x.min), formatMoney(x.s), x.min ? '<b>'+formatMoney(parHeure(x.s, x.min))+'</b>' : '—', x.min ? formatMoney(parHeure(x.t, x.min)) : '—', x.x ? formatMoney(x.x) : '—']);
+  const M = rapSomme(Object.values(minutes), x => x), S = rapSomme(Object.values(services), x => x), P = rapSomme(Object.values(produits), x => x);
   return {
-    cartes: [rapCarte('Revenu par heure', M ? S / M * 60 : null, 'argent', 'en services'), rapCarte('Heures en rendez-vous', M, 'heures'), rapCarte('Ventes de services', S, 'argent')],
-    html: rapTableau('Par personne', '1fr 100px 1fr 1fr', ['Personne', 'Heures', 'Services', 'Par heure'], lignes, { droite:[1,2,3], vide:'Rien pendant cette période'+rapVideSelection()+'.' })
+    cartes: [rapCarte('Rentabilité à l’heure', parHeure(S, M), 'argent', 'en services'), rapCarte('Avec les produits', parHeure(S + P, M), 'argent', 'par heure'), rapCarte('Heures travaillées', M, 'heures')],
+    html: rapTableau('Par personne', '1fr 80px 1fr 1fr 1fr 1fr', ['Personne', 'Heures', 'Services', 'Services / h', 'Avec produits / h', 'Sans rendez-vous'], lignes, { droite:[1,2,3,4,5], vide:'Rien pendant cette période'+rapVideSelection()+'.' })
+      + '<p class="rap-note">« Sans rendez-vous » : ventes faites à des clients qui n’étaient pas à l’horaire de cette personne ce jour-là. Elles ne sont pas divisées par les heures.</p>'
   };
 };
 
