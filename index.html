@@ -862,6 +862,13 @@
   .clients-detail{ flex:1; display:flex; }
   .clients-empty{ flex:1; display:flex; align-items:center; justify-content:center; color:var(--sage); font-family:'Playfair Display'; font-style:italic; font-size:30px; text-align:center; }
   .client-detail-card{ padding:34px 40px; width:100%; }
+  /* Ordinateur : la fiche reste collée en haut de l'écran pendant qu'on fait défiler la liste ;
+     cliquer sur un nom loin en bas montre la fiche sans remonter (demandé par Martin le 16 déc. 2026).
+     Une fiche plus haute que l'écran défile dans son propre cadre. */
+  @media (min-width:1101px){
+    .clients-detail > .client-detail-card{ position:sticky; top:78px; align-self:flex-start;
+      max-height:calc(100vh - 92px); overflow-y:auto; box-sizing:border-box; }
+  }
   .client-detail-card .detail-row b{ overflow-wrap:anywhere; min-width:0; }   /* un long courriel revient à la ligne au lieu de déborder */
   /* Bouton de retour en haut de la fiche : visible seulement quand la fiche est seule à l'écran
      (écran empilé), voir .clients-wrap.fiche-seule plus bas. */
